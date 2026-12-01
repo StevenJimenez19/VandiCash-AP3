@@ -8,6 +8,8 @@ adb shell am start -n edu.uapa.vandicash.ap3/.MainActivity
 sleep 25
 adb shell input tap 540 1670 # Entrar en la pantalla de demostración.
 sleep 5
+adb shell screenrecord --bit-rate 2000000 --time-limit 120 /sdcard/AP4_demo_android.mp4 >/dev/null 2>&1 &
+recording_pid=$!
 
 capture() {
   adb shell screencap -p "/sdcard/$1"
@@ -39,3 +41,6 @@ adb logcat -d -t 700 > "$captures/logcat_reconexion.txt"
 adb shell input swipe 500 700 500 1750 500
 sleep 1
 capture 06_android_red_reconectada.png
+adb shell pkill -INT screenrecord || true
+wait "$recording_pid" || true
+adb pull /sdcard/AP4_demo_android.mp4 "$captures/AP4_demo_android.mp4" >/dev/null

@@ -26,6 +26,7 @@ export class OfflineService {
   readonly syncing$ = new BehaviorSubject(false);
   private ready?: Promise<void>;
   private writeChain: Promise<void> = Promise.resolve();
+  private retryTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private storage: Storage, private network: NetworkService) {}
 
@@ -95,6 +96,16 @@ export class OfflineService {
       });
     } finally {
       this.syncing$.next(false);
+      if (this.network.connected$.value && this.data$.value.pendientes.length > 0) {
+        // WiFi puede reaparecer antes de que internet o el servidor respondan.
+        this.retryTimer ??= setTimeout(() => {
+          this.retryTimer = undefined;
+          void this.synchronize();
+        }, 15000);
+      } else if (this.retryTimer) {
+        clearTimeout(this.retryTimer);
+        this.retryTimer = undefined;
+      }
     }
   }
 

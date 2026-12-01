@@ -1,5 +1,6 @@
 const allowedOrigins = new Set([
   'http://localhost',
+  'https://localhost',
   'capacitor://localhost',
   'http://127.0.0.1:4200',
 ]);
