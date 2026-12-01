@@ -31,5 +31,11 @@ capture 04_android_guardado_offline.png
 
 adb shell cmd connectivity airplane-mode disable
 adb shell svc wifi enable
-sleep 12
+adb shell svc data enable
+sleep 45
 capture 05_android_sincronizado.png
+adb shell dumpsys connectivity > "$captures/conectividad_reconexion.txt"
+adb logcat -d -t 700 > "$captures/logcat_reconexion.txt"
+adb shell input swipe 500 700 500 1750 500
+sleep 1
+capture 06_android_red_reconectada.png
