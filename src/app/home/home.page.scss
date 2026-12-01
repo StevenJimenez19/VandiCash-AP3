@@ -3,6 +3,31 @@
   background: transparent;
 }
 
+.network-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #e8f1df;
+  color: #17352f;
+  font-weight: 600;
+
+  &.offline { background: #fff0dc; color: #67400b; }
+}
+
+.offline-message { color: #67400b; margin: 8px 4px; }
+.offline-records {
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid #dce5df;
+  border-radius: 16px;
+  color: #29433d;
+  h2 { margin: 0 0 8px; font-size: 1rem; }
+  p { margin: 6px 0; }
+  small { color: #71817b; }
+}
+
 .simulator-list ion-item {
   --background: transparent;
   --padding-start: 8px;

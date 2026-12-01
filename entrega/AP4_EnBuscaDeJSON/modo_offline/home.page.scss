@@ -1,0 +1,121 @@
+.simulator-list {
+  margin: 10px -8px 0;
+  background: transparent;
+}
+
+.network-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #e8f1df;
+  color: #17352f;
+  font-weight: 600;
+
+  &.offline { background: #fff0dc; color: #67400b; }
+}
+
+.offline-message { color: #67400b; margin: 8px 4px; }
+.offline-records {
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid #dce5df;
+  border-radius: 16px;
+  color: #29433d;
+  h2 { margin: 0 0 8px; font-size: 1rem; }
+  p { margin: 6px 0; }
+  small { color: #71817b; }
+}
+
+.simulator-list ion-item {
+  --background: transparent;
+  --padding-start: 8px;
+  --inner-padding-end: 8px;
+  margin-bottom: 14px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 12px;
+  color: #71817b;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.amount {
+  display: block;
+  color: #17352f;
+  font-size: clamp(2rem, 10vw, 2.55rem);
+  letter-spacing: -1px;
+}
+
+ion-range {
+  --bar-background: #dfe7df;
+  --bar-background-active: #17785d;
+  --knob-background: #17785d;
+  --knob-size: 20px;
+  padding-inline: 0;
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #82908b;
+  font-size: 0.7rem;
+}
+
+.choice-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+
+  &.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  ion-button {
+    --border-color: #dce5df;
+    --color: #29433d;
+    --background: #fff;
+    --background-activated: #17785d;
+    margin: 0;
+    min-width: 0;
+    width: 100%;
+    min-height: 36px;
+    font-size: 0.72rem;
+  }
+
+  ion-button[fill='solid'] {
+    --background: #17785d;
+    --color: #fff;
+  }
+}
+
+.estimate-card {
+  --background: #e8f1df;
+  margin: 6px 0 24px;
+  border-radius: 22px;
+  box-shadow: none;
+
+  ion-card-title {
+    margin-top: 6px;
+    color: #17352f;
+    font-size: 2rem;
+  }
+}
+
+.primary-action {
+  margin-top: 10px;
+}
+
+.academic-note {
+  margin: 8px 4px 0;
+  color: #87928e;
+  font-size: 0.7rem;
+}
+
+.page-fab {
+  margin-bottom: 68px;
+}

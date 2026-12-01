@@ -18,6 +18,13 @@
   </ion-refresher>
 
   <main class="page-shell">
+    <div class="network-banner" [class.offline]="(connected$ | async) === false" role="status" aria-live="polite">
+      <ion-icon [name]="(connected$ | async) === false ? 'cloud-offline-outline' : 'wifi-outline'" aria-hidden="true"></ion-icon>
+      <span>{{ (connected$ | async) === null ? 'Comprobando conexión' : (connected$ | async) ? 'En línea' : 'Sin conexión' }}</span>
+      <small *ngIf="(connected$ | async) && (connectionType$ | async) === 'wifi'">· WiFi</small>
+      <small *ngIf="(connected$ | async) && (connectionType$ | async) === 'cellular'">· Datos móviles</small>
+    </div>
+    <p class="offline-message" *ngIf="(connected$ | async) === false">Estás sin conexión, tus datos se guardarán localmente.</p>
     <section class="page-heading">
       <p class="eyebrow">SIMULADOR</p>
       <h1>Hagamos números</h1>
@@ -70,6 +77,14 @@
       Continuar con este plan
       <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
     </ion-button>
+    <ion-button expand="block" fill="outline" (click)="guardarSimulacion()">Guardar simulación de ejemplo</ion-button>
+    <section class="offline-records" *ngIf="data$ | async as data">
+      <h2>Registros de ejemplo</h2>
+      <p>Pendientes: {{ data.pendientes.length }} · En historial local: {{ data.demostradas.length }}</p>
+      <p *ngIf="syncing$ | async" role="status">Procesando al reconectar…</p>
+      <p *ngIf="data.demostradas.length">Último registro procesado localmente: RD$ {{ data.demostradas[data.demostradas.length - 1].monto | number:'1.0-0' }}</p>
+      <small>Demostración académica: no se envían datos a un servidor.</small>
+    </section>
     <p class="academic-note">Ejemplo académico. Montos y condiciones son ilustrativos.</p>
   </main>
 

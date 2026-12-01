@@ -1,4 +1,4 @@
-# VandiCash — AP3 Interfaces y Gestos
+# VandiCash — AP4 Conectividad y Modo Offline
 
 Proyecto universitario del equipo **En busca de JSON** para Programación de Dispositivos Móviles.
 
@@ -29,5 +29,14 @@ Luego abrir `http://localhost:8100`.
 ```bash
 npm run build
 ```
+
+## Conectividad AP4
+
+- `@capacitor/network` muestra el estado inicial, escucha cambios y distingue WiFi de datos móviles.
+- `@ionic/storage` conserva simulaciones de ejemplo cuando no hay conexión.
+- Al reconectar, la cola pasa automáticamente a un historial **local de demostración**. No existe backend; no hay envío remoto.
+- El proyecto Android está en `android/`. Su manifiesto declara `ACCESS_NETWORK_STATE`.
+- La carpeta `entrega/AP4_EnBuscaDeJSON` contiene el diagrama, explicación y capturas de navegador. Las capturas Android y el video requieren un emulador o dispositivo real.
+- El flujo de GitHub Actions `Android debug APK` genera un APK de prueba para instalar en un dispositivo Android.
 
 La aplicación usa datos académicos locales y no realiza operaciones financieras reales.

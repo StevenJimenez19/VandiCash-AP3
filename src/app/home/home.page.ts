@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular';
+import { NetworkService } from '../network.service';
+import { OfflineService } from '../offline.service';
 
 @Component({
   selector: 'app-home',
@@ -12,7 +14,21 @@ export class HomePage {
   plazo = 6;
   frecuencia: 'Quincenal' | 'Mensual' = 'Quincenal';
 
-  constructor(private toastCtrl: ToastController) {}
+  readonly connected$;
+  readonly connectionType$;
+  readonly data$;
+  readonly syncing$;
+
+  constructor(
+    private toastCtrl: ToastController,
+    private network: NetworkService,
+    private offline: OfflineService,
+  ) {
+    this.connected$ = network.connected$;
+    this.connectionType$ = network.connectionType$;
+    this.data$ = offline.data$;
+    this.syncing$ = offline.syncing$;
+  }
 
   get total(): number {
     return this.monto * 1.1;
@@ -60,6 +76,23 @@ export class HomePage {
       position: 'bottom',
     });
     await toast.present();
+  }
+
+  async guardarSimulacion(): Promise<void> {
+    try {
+      await this.offline.save({ monto: this.monto, plazo: this.plazo, frecuencia: this.frecuencia });
+      const toast = await this.toastCtrl.create({
+        message: this.network.connected$.value
+          ? 'Simulación registrada en el historial local de demostración.'
+          : 'Estás sin conexión, tus datos se guardarán localmente.',
+        duration: 2500,
+        position: 'bottom',
+      });
+      await toast.present();
+    } catch {
+      const toast = await this.toastCtrl.create({ message: 'No se pudo guardar la simulación. Inténtalo de nuevo.', duration: 2500 });
+      await toast.present();
+    }
   }
 
 }
