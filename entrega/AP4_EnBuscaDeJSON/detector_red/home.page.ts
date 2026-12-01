@@ -80,11 +80,13 @@ export class HomePage {
 
   async guardarSimulacion(): Promise<void> {
     try {
-      await this.offline.save({ monto: this.monto, plazo: this.plazo, frecuencia: this.frecuencia });
+      const synced = await this.offline.save({ monto: this.monto, plazo: this.plazo, frecuencia: this.frecuencia });
       const toast = await this.toastCtrl.create({
-        message: this.network.connected$.value
-          ? 'Simulación registrada en el historial local de demostración.'
-          : 'Estás sin conexión, tus datos se guardarán localmente.',
+        message: synced
+          ? 'Simulación sincronizada con el servidor de demostración.'
+          : this.network.connected$.value
+            ? 'Guardada localmente; se reintentará al reconectar.'
+            : 'Estás sin conexión, tus datos se guardarán localmente.',
         duration: 2500,
         position: 'bottom',
       });

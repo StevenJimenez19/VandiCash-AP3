@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const output = path.join(process.cwd(), 'entrega', 'AP4_EnBuscaDeJSON', 'documentacion', 'capturas');
 await mkdir(output, { recursive: true });
-const pages = await fetch('http://127.0.0.1:9224/json').then(r => r.json());
+const pages = await fetch('http://127.0.0.1:9225/json').then(r => r.json());
 const target = pages.find(page => page.type === 'page');
 if (!target) throw new Error('Chrome CDP no disponible');
 const ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -51,7 +51,8 @@ await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 1450, dev
 await wait(500);
 await shot('03_navegador_guardado_offline.png');
 await call('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-await wait(1200);
+await wait(2500);
+console.log('api:', await evaluate("fetch('https://vandicash-ap4-demo.stevenjimenez1909.workers.dev/health').then(async r => `${r.status} ${await r.text()}`).catch(e => String(e))"));
 console.log('reconnected:', await evaluate("document.querySelector('.offline-records')?.innerText"));
-await shot('04_navegador_reconexion_local.png');
+await shot('04_navegador_reconexion_servidor.png');
 ws.close();

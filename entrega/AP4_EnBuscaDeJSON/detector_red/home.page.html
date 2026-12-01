@@ -80,10 +80,11 @@
     <ion-button expand="block" fill="outline" (click)="guardarSimulacion()">Guardar simulación de ejemplo</ion-button>
     <section class="offline-records" *ngIf="data$ | async as data">
       <h2>Registros de ejemplo</h2>
-      <p>Pendientes: {{ data.pendientes.length }} · En historial local: {{ data.demostradas.length }}</p>
+      <p>Pendientes: {{ data.pendientes.length }} · Confirmadas por servidor: {{ data.sincronizadas.length }}</p>
       <p *ngIf="syncing$ | async" role="status">Procesando al reconectar…</p>
-      <p *ngIf="data.demostradas.length">Último registro procesado localmente: RD$ {{ data.demostradas[data.demostradas.length - 1].monto | number:'1.0-0' }}</p>
-      <small>Demostración académica: no se envían datos a un servidor.</small>
+      <p *ngIf="data.sincronizadas.length">Último registro confirmado: RD$ {{ data.sincronizadas[data.sincronizadas.length - 1].monto | number:'1.0-0' }}</p>
+      <small *ngIf="data.demostradas.length">{{ data.demostradas.length }} registros del ensayo local anterior; no se enviaron al servidor.</small>
+      <small>Servidor de demostración: no se procesan préstamos ni pagos reales.</small>
     </section>
     <p class="academic-note">Ejemplo académico. Montos y condiciones son ilustrativos.</p>
   </main>

@@ -2,11 +2,11 @@
 
 VandiCash es una maqueta académica de préstamos. Para que la demostración tenga un dato concreto, la acción **Guardar simulación de ejemplo** almacena monto, plazo y frecuencia. La app no procesa solicitudes financieras ni pagos reales. El servicio de red consulta el estado inicial con `Network.getStatus()` y escucha cambios con `Network.addListener('networkStatusChange', ...)`. `NgZone.run` permite que el indicador de Angular se actualice ante eventos nativos.
 
-`OfflineService` inicializa `@ionic/storage-angular`, que usa `@ionic/storage` y un controlador disponible en el dispositivo. Guarda las simulaciones en una sola estructura persistente con listas de pendientes e historial local. Las escrituras se serializan para que dos pulsaciones rápidas no pierdan un registro. El usuario ve un mensaje estable al perder conexión y otro al guardar sin internet.
+`OfflineService` inicializa `@ionic/storage-angular`, que usa `@ionic/storage` y un controlador disponible en el dispositivo. Guarda las simulaciones en una sola estructura persistente con listas de pendientes y confirmadas. Las escrituras se serializan para que dos pulsaciones rápidas no pierdan un registro. El usuario ve un mensaje estable al perder conexión y otro al guardar sin internet.
 
-Cuando vuelve la conexión, el listener activa automáticamente `synchronize()`. En esta versión, sincronizar significa mover registros pendientes al **historial local de demostración** dentro del mismo almacenamiento. El proyecto no dispone de backend, por lo que esto no envía datos a otro dispositivo ni a un servidor. Para una sincronización remota real habría que sustituir ese paso por una petición a una API, conservar los pendientes hasta recibir confirmación y definir autenticación, reintentos e idempotencia.
+Cuando vuelve la conexión, el listener activa automáticamente `synchronize()`. Cada pendiente se envía por HTTPS al Worker de demostración y solo sale de la cola después de una respuesta con el mismo ID. El Worker valida el dato y lo inserta en Cloudflare D1 con una clave primaria; un reintento del mismo ID no crea otra fila. Si falla la red o el servidor, la cola permanece local para volver a intentar al reconectar. Los registros del ensayo local anterior permanecen separados y no se envían.
 
-La interfaz muestra el número de pendientes y procesados para verificar el flujo. `ACCESS_NETWORK_STATE` permite a Android informar del estado de red; `INTERNET` ya estaba declarado. Estar conectado a una red no garantiza que un servidor responda, así que una futura integración remota también deberá manejar errores de petición. Las capturas de navegador, si se incluyen, no sustituyen la prueba en emulador o dispositivo exigida por la rúbrica.
+La interfaz muestra el número de pendientes y confirmados por el servidor para verificar el flujo. `ACCESS_NETWORK_STATE` permite a Android informar del estado de red; `INTERNET` ya estaba declarado. Estar conectado a una red no garantiza que el servidor responda, por eso se conserva la cola ante errores de petición. El backend es público y solo acepta simulaciones académicas sin datos personales; no está diseñado para préstamos reales. Las capturas de navegador no sustituyen la prueba en emulador o dispositivo exigida por la rúbrica.
 
 ## Flujo
 
@@ -20,7 +20,10 @@ flowchart TD
     F --> G[Cola pendiente persistente]
     G --> H{networkStatusChange: reconecta}
     H -- Sí --> I[Procesar cola automáticamente]
-    I --> J[Historial local de demostración]
+    I --> J[POST al Worker de demostración]
+    J --> L{¿Servidor confirmó el ID?}
+    L -- Sí --> M[Quitar de cola y marcar confirmada]
+    L -- No --> G
     D -- Sí --> K[Mostrar En línea]
     K --> F
 ```

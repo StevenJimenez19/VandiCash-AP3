@@ -34,7 +34,7 @@ npm run build
 
 - `@capacitor/network` muestra el estado inicial, escucha cambios y distingue WiFi de datos móviles.
 - `@ionic/storage` conserva simulaciones de ejemplo cuando no hay conexión.
-- Al reconectar, la cola pasa automáticamente a un historial **local de demostración**. No existe backend; no hay envío remoto.
+- Al reconectar, la cola se envía al [backend académico](backend/README.md). Cada registro sale de la cola solo después de la confirmación del servidor. Las simulaciones son ilustrativas.
 - El proyecto Android está en `android/`. Su manifiesto declara `ACCESS_NETWORK_STATE`.
 - La carpeta `entrega/AP4_EnBuscaDeJSON` contiene el diagrama, explicación y capturas de navegador. Las capturas Android y el video requieren un emulador o dispositivo real.
 - El flujo de GitHub Actions `Android debug APK` genera un APK de prueba para instalar en un dispositivo Android.

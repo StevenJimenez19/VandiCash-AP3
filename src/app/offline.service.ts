@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Storage } from '@ionic/storage-angular';
 import { BehaviorSubject, distinctUntilChanged } from 'rxjs';
 import { NetworkService } from './network.service';
+import { environment } from '../environments/environment';
 
 export interface Simulacion {
   id: string;
@@ -14,13 +15,14 @@ export interface Simulacion {
 interface EstadoLocal {
   pendientes: Simulacion[];
   demostradas: Simulacion[];
+  sincronizadas: Simulacion[];
 }
 
 const STORAGE_KEY = 'vandicash-ap4-simulaciones';
 
 @Injectable({ providedIn: 'root' })
 export class OfflineService {
-  readonly data$ = new BehaviorSubject<EstadoLocal>({ pendientes: [], demostradas: [] });
+  readonly data$ = new BehaviorSubject<EstadoLocal>({ pendientes: [], demostradas: [], sincronizadas: [] });
   readonly syncing$ = new BehaviorSubject(false);
   private ready?: Promise<void>;
   private writeChain: Promise<void> = Promise.resolve();
@@ -35,14 +37,18 @@ export class OfflineService {
   private async initialize(): Promise<void> {
     await this.storage.create();
     const saved = await this.storage.get(STORAGE_KEY) as EstadoLocal | null;
-    if (saved) this.data$.next(saved);
+    if (saved) this.data$.next({
+      pendientes: saved.pendientes ?? [],
+      demostradas: saved.demostradas ?? [],
+      sincronizadas: saved.sincronizadas ?? [],
+    });
     this.network.connected$.pipe(distinctUntilChanged()).subscribe(connected => {
       if (connected) void this.synchronize();
     });
     await this.network.start();
   }
 
-  async save(simulacion: Omit<Simulacion, 'id' | 'creada'>): Promise<void> {
+  async save(simulacion: Omit<Simulacion, 'id' | 'creada'>): Promise<boolean> {
     await this.start();
     const item: Simulacion = {
       ...simulacion,
@@ -54,6 +60,7 @@ export class OfflineService {
       await this.persist({ ...state, pendientes: [...state.pendientes, item] });
     });
     if (this.network.connected$.value) await this.synchronize();
+    return this.data$.value.sincronizadas.some(saved => saved.id === item.id);
   }
 
   async synchronize(): Promise<void> {
@@ -62,14 +69,29 @@ export class OfflineService {
     this.syncing$.next(true);
     try {
       await this.enqueue(async () => {
-        if (!this.network.connected$.value) return;
-        const state = this.data$.value;
-        if (!state.pendientes.length) return;
-        // Demostración local: no hay backend; no se envía nada a un servidor.
-        await this.persist({
-          pendientes: [],
-          demostradas: [...state.demostradas, ...state.pendientes],
-        });
+        for (const item of [...this.data$.value.pendientes]) {
+          if (!this.network.connected$.value) break;
+          try {
+            const response = await fetch(`${environment.apiUrl}/simulaciones`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(item),
+              signal: AbortSignal.timeout(8000),
+            });
+            if (!response.ok) break;
+            const receipt = await response.json() as { ok?: boolean; id?: string };
+            if (!receipt.ok || receipt.id !== item.id) break;
+            // Solo se retira de la cola después de la confirmación del servidor.
+            const state = this.data$.value;
+            await this.persist({
+              ...state,
+              pendientes: state.pendientes.filter(pending => pending.id !== item.id),
+              sincronizadas: [...state.sincronizadas, item],
+            });
+          } catch {
+            break; // Red intermitente: conserva el registro para otro intento.
+          }
+        }
       });
     } finally {
       this.syncing$.next(false);
