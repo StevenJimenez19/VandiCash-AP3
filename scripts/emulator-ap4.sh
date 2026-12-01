@@ -5,7 +5,7 @@ captures="entrega/AP4_EnBuscaDeJSON/documentacion/capturas/android"
 mkdir -p "$captures"
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n edu.uapa.vandicash.ap3/.MainActivity
-sleep 8
+sleep 25
 
 capture() {
   adb shell screencap -p "/sdcard/$1"
@@ -13,8 +13,8 @@ capture() {
 }
 
 capture 01_android_en_linea.png
-adb shell settings put global airplane_mode_on 1
-adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true
+adb logcat -d -t 350 > "$captures/logcat_inicio.txt"
+adb shell cmd connectivity airplane-mode enable
 adb shell svc wifi disable
 adb shell svc data disable
 sleep 6
@@ -43,8 +43,7 @@ adb shell input tap "$x" "$y"
 sleep 3
 capture 03_android_guardado_offline.png
 
-adb shell settings put global airplane_mode_on 0
-adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false
+adb shell cmd connectivity airplane-mode disable
 adb shell svc wifi enable
 sleep 12
 capture 04_android_sincronizado.png
