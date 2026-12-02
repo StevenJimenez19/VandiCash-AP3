@@ -27,7 +27,7 @@ capture 02_android_modo_avion.png
 adb shell input swipe 500 1750 500 700 500
 sleep 1
 capture 03_android_desplazado_offline.png
-adb shell input tap 540 1510
+adb shell input tap 540 1570
 sleep 3
 capture 04_android_guardado_offline.png
 
