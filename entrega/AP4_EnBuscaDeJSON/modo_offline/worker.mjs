@@ -6,8 +6,16 @@ const allowedOrigins = new Set([
 ]);
 
 function isAllowedOrigin(origin) {
-  // Ionic Live Reload en el teléfono sirve la app desde una IP privada del equipo.
-  return allowedOrigins.has(origin) || /^http:\/\/192\.168\.\d{1,3}\.\d{1,3}:8103$/.test(origin);
+  if (allowedOrigins.has(origin)) return true;
+  // Live Reload puede usar otro puerto o una IP privada distinta en cada equipo.
+  let url;
+  try { url = new URL(origin); } catch { return false; }
+  if (url.protocol !== 'http:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) return false;
+  const parts = url.hostname.split('.').map(Number);
+  if (parts.length !== 4 || parts.some(part => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+  return parts[0] === 10 ||
+    (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
+    (parts[0] === 192 && parts[1] === 168);
 }
 
 function json(data, status = 200, origin = '') {
