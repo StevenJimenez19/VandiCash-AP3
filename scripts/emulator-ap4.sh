@@ -41,6 +41,9 @@ adb logcat -d -t 700 > "$captures/logcat_reconexion.txt"
 adb shell input swipe 500 700 500 1750 500
 sleep 1
 capture 06_android_red_reconectada.png
+adb shell input swipe 540 500 540 1500 600
+sleep 2
+capture 07_android_deslizar_sincronizacion.png
 adb shell pkill -INT screenrecord || true
 wait "$recording_pid" || true
 adb pull /sdcard/AP4_demo_android.mp4 "$captures/AP4_demo_android.mp4" >/dev/null

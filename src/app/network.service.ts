@@ -17,6 +17,11 @@ export class NetworkService implements OnDestroy {
     return this.starting;
   }
 
+  async refresh(): Promise<void> {
+    await this.start();
+    this.update(await Network.getStatus());
+  }
+
   private async initialize(): Promise<void> {
     // El listener avisa de cambios; getStatus establece el estado inicial.
     this.listener = await Network.addListener('networkStatusChange', status => this.update(status));
