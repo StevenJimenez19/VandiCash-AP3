@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular';
 import { NetworkService } from '../network.service';
 import { OfflineService } from '../offline.service';
@@ -9,7 +10,7 @@ import { OfflineService } from '../offline.service';
   styleUrls: ['home.page.scss'],
   standalone: false,
 })
-export class HomePage {
+export class HomePage implements OnDestroy {
   monto = 20000;
   plazo = 6;
   frecuencia: 'Quincenal' | 'Mensual' = 'Quincenal';
@@ -18,6 +19,8 @@ export class HomePage {
   readonly connectionType$;
   readonly data$;
   readonly syncing$;
+  syncMessage = '';
+  private syncCompletedSubscription: Subscription;
 
   constructor(
     private toastCtrl: ToastController,
@@ -28,6 +31,13 @@ export class HomePage {
     this.connectionType$ = network.connectionType$;
     this.data$ = offline.data$;
     this.syncing$ = offline.syncing$;
+    this.syncCompletedSubscription = offline.syncCompleted$.subscribe(() => {
+      this.syncMessage = 'Sincronización completada: registro confirmado por el servidor.';
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.syncCompletedSubscription.unsubscribe();
   }
 
   get total(): number {
@@ -80,6 +90,7 @@ export class HomePage {
 
   async guardarSimulacion(): Promise<void> {
     try {
+      this.syncMessage = '';
       const synced = await this.offline.save({ monto: this.monto, plazo: this.plazo, frecuencia: this.frecuencia });
       const toast = await this.toastCtrl.create({
         message: synced

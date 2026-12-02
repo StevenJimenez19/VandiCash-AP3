@@ -8,6 +8,7 @@ Cuando vuelve la conexión, el listener activa automáticamente `synchronize()`.
 Si WiFi se restablece antes de que el servidor responda, el servicio reintenta cada 15 segundos mientras queden registros pendientes. El Worker permite `https://localhost`, origen usado por el WebView Android de esta versión de Capacitor, además de los orígenes de desarrollo.
 
 La interfaz muestra el número de pendientes y confirmados por el servidor para verificar el flujo. `ACCESS_NETWORK_STATE` permite a Android informar del estado de red; `INTERNET` ya estaba declarado. Estar conectado a una red no garantiza que el servidor responda, por eso se conserva la cola ante errores de petición. El backend es público y solo acepta simulaciones académicas sin datos personales; no está diseñado para préstamos reales. La prueba en emulador Android quedó documentada en `capturas/android`: modo avión, guardado con 1 pendiente y reconexión con 1 confirmada.
+Al recibir la confirmación, la pantalla deja visible «Sincronización completada: registro confirmado por el servidor» junto al contador. El mensaje se limpia al iniciar un nuevo guardado para evitar atribuirle una confirmación anterior.
 
 ## Flujo
 

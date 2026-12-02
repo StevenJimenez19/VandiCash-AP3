@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Storage } from '@ionic/storage-angular';
-import { BehaviorSubject, distinctUntilChanged } from 'rxjs';
+import { BehaviorSubject, Subject, distinctUntilChanged } from 'rxjs';
 import { NetworkService } from './network.service';
 import { environment } from '../environments/environment';
 
@@ -24,6 +24,7 @@ const STORAGE_KEY = 'vandicash-ap4-simulaciones';
 export class OfflineService {
   readonly data$ = new BehaviorSubject<EstadoLocal>({ pendientes: [], demostradas: [], sincronizadas: [] });
   readonly syncing$ = new BehaviorSubject(false);
+  readonly syncCompleted$ = new Subject<Simulacion>();
   private ready?: Promise<void>;
   private writeChain: Promise<void> = Promise.resolve();
   private retryTimer?: ReturnType<typeof setTimeout>;
@@ -89,6 +90,7 @@ export class OfflineService {
               pendientes: state.pendientes.filter(pending => pending.id !== item.id),
               sincronizadas: [...state.sincronizadas, item],
             });
+            this.syncCompleted$.next(item);
           } catch {
             break; // Red intermitente: conserva el registro para otro intento.
           }
