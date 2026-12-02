@@ -56,7 +56,7 @@ export class OfflineService {
     await this.start();
     const item: Simulacion = {
       ...simulacion,
-      id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
+      id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.floor(Math.random() * 1e16).toString(36)}`,
       creada: new Date().toISOString(),
     };
     await this.enqueue(async () => {

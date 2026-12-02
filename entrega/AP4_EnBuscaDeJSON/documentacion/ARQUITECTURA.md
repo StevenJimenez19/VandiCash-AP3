@@ -12,6 +12,7 @@ Al recibir la confirmación, la pantalla deja visible «Sincronización completa
 El gesto de arrastrar hacia abajo consulta nuevamente `Network.getStatus()` y solicita procesar la cola. Al terminar informa si sigue sin conexión, si quedan registros pendientes o si la sincronización está al día. Este gesto también permite reintentar manualmente sin un botón adicional.
 Si el servidor no confirma, la pantalla muestra el resultado del último intento (código HTTP, respuesta que no coincide o error de conexión). El registro permanece en la cola; este diagnóstico permite investigar un dispositivo que indica WiFi pero no consigue enviar datos.
 En Android, las simulaciones se envían mediante `CapacitorHttp.post`, que utiliza la pila HTTP nativa. La versión web conserva `fetch`. Ambos caminos exigen una respuesta satisfactoria con el mismo ID antes de mover un registro de pendientes a confirmados.
+Para compatibilidad con teléfonos cuyo WebView no ofrece `crypto.randomUUID()`, el ID alternativo nuevo utiliza solo letras, números y guiones. El servidor también acepta el punto de los IDs alternativos ya guardados por versiones anteriores, de modo que esos pendientes puedan enviarse sin borrarlos.
 
 ## Flujo
 

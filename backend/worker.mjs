@@ -36,7 +36,8 @@ async function readSmallJson(request) {
 
 function valid(item) {
   return item && typeof item === 'object' &&
-    typeof item.id === 'string' && /^[a-zA-Z0-9-]{1,100}$/.test(item.id) &&
+    // El punto permite sincronizar IDs creados por versiones anteriores sin randomUUID.
+    typeof item.id === 'string' && /^[a-zA-Z0-9.-]{1,100}$/.test(item.id) &&
     Number.isInteger(item.monto) && item.monto >= 5000 && item.monto <= 50000 &&
     [3, 6, 12].includes(item.plazo) &&
     ['Quincenal', 'Mensual'].includes(item.frecuencia) &&
