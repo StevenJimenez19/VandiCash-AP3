@@ -19,6 +19,7 @@ export class HomePage implements OnDestroy {
   readonly connectionType$;
   readonly data$;
   readonly syncing$;
+  readonly syncError$;
   syncMessage = '';
   private syncCompletedSubscription: Subscription;
 
@@ -31,6 +32,7 @@ export class HomePage implements OnDestroy {
     this.connectionType$ = network.connectionType$;
     this.data$ = offline.data$;
     this.syncing$ = offline.syncing$;
+    this.syncError$ = offline.syncError$;
     this.syncCompletedSubscription = offline.syncCompleted$.subscribe(() => {
       this.syncMessage = 'Sincronización completada: registro confirmado por el servidor.';
     });
@@ -66,7 +68,7 @@ export class HomePage implements OnDestroy {
       message = !this.network.connected$.value
         ? 'Sin conexión. Tus registros siguen guardados localmente.'
         : pendientes > 0
-          ? `Aún hay ${pendientes} registro(s) pendiente(s). Se reintentará automáticamente.`
+          ? this.offline.syncError$.value ?? `Aún hay ${pendientes} registro(s) pendiente(s). Se reintentará automáticamente.`
           : 'Sincronización al día: no hay registros pendientes.';
     } catch {
       message = 'No se pudo comprobar la sincronización. Inténtalo de nuevo.';

@@ -24,6 +24,7 @@ const STORAGE_KEY = 'vandicash-ap4-simulaciones';
 export class OfflineService {
   readonly data$ = new BehaviorSubject<EstadoLocal>({ pendientes: [], demostradas: [], sincronizadas: [] });
   readonly syncing$ = new BehaviorSubject(false);
+  readonly syncError$ = new BehaviorSubject<string | null>(null);
   readonly syncCompleted$ = new Subject<Simulacion>();
   private ready?: Promise<void>;
   private writeChain: Promise<void> = Promise.resolve();
@@ -69,6 +70,7 @@ export class OfflineService {
     await this.start();
     if (!this.network.connected$.value || this.syncing$.value) return;
     this.syncing$.next(true);
+    this.syncError$.next(null);
     try {
       await this.enqueue(async () => {
         for (const item of [...this.data$.value.pendientes]) {
@@ -80,9 +82,15 @@ export class OfflineService {
               body: JSON.stringify(item),
               signal: AbortSignal.timeout(8000),
             });
-            if (!response.ok) break;
+            if (!response.ok) {
+              this.syncError$.next(`El servidor respondió HTTP ${response.status}.`);
+              break;
+            }
             const receipt = await response.json() as { ok?: boolean; id?: string };
-            if (!receipt.ok || receipt.id !== item.id) break;
+            if (!receipt.ok || receipt.id !== item.id) {
+              this.syncError$.next('La confirmación del servidor no coincide con el registro.');
+              break;
+            }
             // Solo se retira de la cola después de la confirmación del servidor.
             const state = this.data$.value;
             await this.persist({
@@ -91,7 +99,10 @@ export class OfflineService {
               sincronizadas: [...state.sincronizadas, item],
             });
             this.syncCompleted$.next(item);
-          } catch {
+          } catch (error) {
+            this.syncError$.next(error instanceof Error
+              ? `No se pudo contactar al servidor: ${error.message}`
+              : 'No se pudo contactar al servidor.');
             break; // Red intermitente: conserva el registro para otro intento.
           }
         }

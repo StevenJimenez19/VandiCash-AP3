@@ -10,6 +10,7 @@ Si WiFi se restablece antes de que el servidor responda, el servicio reintenta c
 La interfaz muestra el número de pendientes y confirmados por el servidor para verificar el flujo. `ACCESS_NETWORK_STATE` permite a Android informar del estado de red; `INTERNET` ya estaba declarado. Estar conectado a una red no garantiza que el servidor responda, por eso se conserva la cola ante errores de petición. El backend es público y solo acepta simulaciones académicas sin datos personales; no está diseñado para préstamos reales. La prueba en emulador Android quedó documentada en `capturas/android`: modo avión, guardado con 1 pendiente y reconexión con 1 confirmada.
 Al recibir la confirmación, la pantalla deja visible «Sincronización completada: registro confirmado por el servidor» junto al contador. El mensaje se limpia al iniciar un nuevo guardado para evitar atribuirle una confirmación anterior.
 El gesto de arrastrar hacia abajo consulta nuevamente `Network.getStatus()` y solicita procesar la cola. Al terminar informa si sigue sin conexión, si quedan registros pendientes o si la sincronización está al día. Este gesto también permite reintentar manualmente sin un botón adicional.
+Si el servidor no confirma, la pantalla muestra el resultado del último intento (código HTTP, respuesta que no coincide o error de conexión). El registro permanece en la cola; este diagnóstico permite investigar un dispositivo que indica WiFi pero no consigue enviar datos.
 
 ## Flujo
 
