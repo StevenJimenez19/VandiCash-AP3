@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { Storage } from '@ionic/storage-angular';
 import { BehaviorSubject, Subject, distinctUntilChanged } from 'rxjs';
 import { NetworkService } from './network.service';
@@ -76,17 +77,12 @@ export class OfflineService {
         for (const item of [...this.data$.value.pendientes]) {
           if (!this.network.connected$.value) break;
           try {
-            const response = await fetch(`${environment.apiUrl}/simulaciones`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(item),
-              signal: AbortSignal.timeout(8000),
-            });
-            if (!response.ok) {
-              this.syncError$.next(`El servidor respondió HTTP ${response.status}.`);
+            const result = await this.send(item);
+            if (result.status < 200 || result.status >= 300) {
+              this.syncError$.next(`El servidor respondió HTTP ${result.status}.`);
               break;
             }
-            const receipt = await response.json() as { ok?: boolean; id?: string };
+            const receipt = result.receipt;
             if (!receipt.ok || receipt.id !== item.id) {
               this.syncError$.next('La confirmación del servidor no coincide con el registro.');
               break;
@@ -120,6 +116,29 @@ export class OfflineService {
         this.retryTimer = undefined;
       }
     }
+  }
+
+  private async send(item: Simulacion): Promise<{ status: number; receipt: { ok?: boolean; id?: string } }> {
+    const url = `${environment.apiUrl}/simulaciones`;
+    if (Capacitor.isNativePlatform()) {
+      // Android usa su pila HTTP nativa; el WebView no interviene en la petición.
+      const response = await CapacitorHttp.post({
+        url,
+        headers: { 'Content-Type': 'application/json' },
+        data: item,
+        connectTimeout: 8000,
+        readTimeout: 8000,
+      });
+      const receipt = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+      return { status: response.status, receipt };
+    }
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(item),
+      signal: AbortSignal.timeout(8000),
+    });
+    return { status: response.status, receipt: await response.json() };
   }
 
   private enqueue(action: () => Promise<void>): Promise<void> {
