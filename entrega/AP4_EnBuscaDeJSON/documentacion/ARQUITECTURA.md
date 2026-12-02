@@ -11,6 +11,8 @@ La interfaz muestra el número de pendientes y confirmados por el servidor para 
 
 ## Flujo
 
+Diagrama visual listo para abrir en cualquier navegador: [DIAGRAMA_FLUJO.svg](DIAGRAMA_FLUJO.svg).
+
 ```mermaid
 flowchart TD
     A[Inicia VandiCash] --> B[Network.getStatus]

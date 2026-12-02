@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Flujo de conectividad y sincronización de VandiCash</title>
+  <desc id="desc">La app detecta la red, guarda simulaciones en Ionic Storage y, al reconectar, las envía al servidor. Solo las marca confirmadas cuando recibe el mismo ID.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#46645a"/></marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #19342d; }
+      .heading { font-size: 34px; font-weight: 700; }
+      .sub { font-size: 17px; fill: #52665d; }
+      .node { fill: #f4f8f4; stroke: #16785c; stroke-width: 3; rx: 18; }
+      .offline { fill: #fff1df; stroke: #b66c14; }
+      .online { fill: #e6f2e7; }
+      .server { fill: #e6eff8; stroke: #31658a; }
+      .label { font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .small { font-size: 16px; text-anchor: middle; }
+      .line { fill: none; stroke: #46645a; stroke-width: 3; marker-end: url(#arrow); }
+      .branch { font-size: 16px; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1200" height="760" fill="#fff"/>
+  <text class="heading" x="65" y="65">VandiCash: detección → guardado → sincronización</text>
+  <text class="sub" x="65" y="99">Simulaciones académicas · prueba en emulador Android</text>
+
+  <rect class="node" x="400" y="135" width="400" height="75"/>
+  <text class="label" x="600" y="181">Abrir app · Network.getStatus()</text>
+  <path class="line" d="M600 210 V247"/>
+  <rect class="node" x="400" y="250" width="400" height="75"/>
+  <text class="label" x="600" y="284">Escuchar cambios de red</text>
+  <text class="small" x="600" y="308">networkStatusChange</text>
+  <path class="line" d="M400 287 H245 V380"/>
+  <path class="line" d="M800 287 H955 V380"/>
+  <text class="branch" x="270" y="354">Sin conexión</text>
+  <text class="branch" x="837" y="354">En línea</text>
+
+  <rect class="node offline" x="55" y="380" width="380" height="95"/>
+  <text class="label" x="245" y="416">Mostrar aviso offline</text>
+  <text class="small" x="245" y="445">Guardar en Ionic Storage</text>
+  <path class="line" d="M245 475 V520"/>
+  <rect class="node offline" x="55" y="525" width="380" height="75"/>
+  <text class="label" x="245" y="558">Cola local pendiente</text>
+  <text class="small" x="245" y="583">Persiste al cerrar la app</text>
+
+  <rect class="node online" x="765" y="380" width="380" height="95"/>
+  <text class="label" x="955" y="416">Mostrar “En línea”</text>
+  <text class="small" x="955" y="445">Procesar cola al reconectar</text>
+  <path class="line" d="M435 562 H605 V426 H765"/>
+  <path class="line" d="M955 475 V520"/>
+  <rect class="node server" x="765" y="525" width="380" height="75"/>
+  <text class="label" x="955" y="558">POST al Worker + D1</text>
+  <text class="small" x="955" y="583">Reintentar si falla</text>
+  <path class="line" d="M955 600 V650"/>
+  <rect class="node online" x="700" y="655" width="445" height="75"/>
+  <text class="label" x="922" y="689">Confirmar solo si coincide el ID</text>
+  <text class="small" x="922" y="714">Pendientes: 0 · Confirmadas: 1</text>
+  <path class="line" d="M765 562 H665 V645 H435 V562"/>
+  <text class="branch" x="478" y="630">Error: conservar pendiente</text>
+</svg>
