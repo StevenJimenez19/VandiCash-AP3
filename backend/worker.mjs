@@ -5,9 +5,14 @@ const allowedOrigins = new Set([
   'http://127.0.0.1:4200',
 ]);
 
+function isAllowedOrigin(origin) {
+  // Ionic Live Reload en el teléfono sirve la app desde una IP privada del equipo.
+  return allowedOrigins.has(origin) || /^http:\/\/192\.168\.\d{1,3}\.\d{1,3}:8103$/.test(origin);
+}
+
 function json(data, status = 200, origin = '') {
   const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
-  if (allowedOrigins.has(origin)) {
+  if (isAllowedOrigin(origin)) {
     headers['Access-Control-Allow-Origin'] = origin;
     headers.Vary = 'Origin';
   }
@@ -49,7 +54,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') ?? '';
-    if (origin && !allowedOrigins.has(origin)) return json({ error: 'Origen no permitido' }, 403);
+    if (origin && !isAllowedOrigin(origin)) return json({ error: 'Origen no permitido' }, 403);
 
     if (request.method === 'OPTIONS' && url.pathname === '/simulaciones') {
       return new Response(null, {
