@@ -36,7 +36,7 @@ npm run build
 - `@ionic/storage` conserva simulaciones de ejemplo cuando no hay conexión.
 - Al reconectar, la cola se envía al [backend académico](backend/README.md). Cada registro sale de la cola solo después de la confirmación del servidor. Las simulaciones son ilustrativas.
 - El proyecto Android está en `android/`. Su manifiesto declara `ACCESS_NETWORK_STATE`.
-- La carpeta `entrega/AP4_EnBuscaDeJSON` contiene el diagrama, explicación y capturas de navegador. Las capturas Android y el video requieren un emulador o dispositivo real.
+- La carpeta `entrega/Tarea_4/Equipo/AP4_EnBuscaDeJSON` contiene el diagrama, explicación y capturas de la prueba. Los archivos finales para entregar están separados por tarea en `entrega/Tarea_3` y `entrega/Tarea_4`.
 - El flujo de GitHub Actions `Android debug APK` genera un APK de prueba para instalar en un dispositivo Android.
 
 La aplicación usa datos académicos locales y no realiza operaciones financieras reales.

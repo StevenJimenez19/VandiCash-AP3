@@ -52,5 +52,5 @@ jobs:
         if: always()
         with:
           name: VandiCash-AP4-Android-capturas
-          path: entrega/AP4_EnBuscaDeJSON/documentacion/capturas/android/
+          path: entrega/Tarea_4/Equipo/AP4_EnBuscaDeJSON/documentacion/capturas/android/
           if-no-files-found: warn

@@ -65,13 +65,19 @@ testem.log
 .DS_Store
 Thumbs.db
 
-# Entrega individual AT3 (no pertenece al repositorio grupal AP3)
-/entrega/AT3_*
+# Entregas individuales y archivos generados: se entregan aparte del repositorio grupal.
+/entrega/Tarea_3/Individual/
+/entrega/Tarea_4/Individual/
+/entrega/Tarea_3/Equipo/*.zip
+/entrega/Tarea_4/Equipo/*.zip
+/entrega/Tarea_4/Equipo/*.apk
+/entrega/Tarea_4/Equipo/*.mp4
+/entrega/Tarea_4/Equipo/AP4_EnBuscaDeJSON/documentacion/capturas/android/*.mp4
+/entrega/_revision/
 /scripts/print-at3.mjs
 
 # Auxiliares locales que no forman parte del repositorio de entrega
 /scripts/capture-evidence.mjs
-/entrega/AP3_EnBuscaDeJSON.zip
-/entrega/AP3_EnBuscaDeJSON/ENLACE_GITHUB.txt
-/entrega/AP3_EnBuscaDeJSON/GUION_VIDEO.md
-/entrega/AP3_EnBuscaDeJSON/LEEME_ENTREGA.md
+/entrega/Tarea_3/Equipo/AP3_EnBuscaDeJSON/ENLACE_GITHUB.txt
+/entrega/Tarea_3/Equipo/AP3_EnBuscaDeJSON/GUION_VIDEO.md
+/entrega/Tarea_3/Equipo/AP3_EnBuscaDeJSON/LEEME_ENTREGA.md

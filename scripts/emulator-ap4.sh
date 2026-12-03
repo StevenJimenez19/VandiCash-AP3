@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-captures="entrega/AP4_EnBuscaDeJSON/documentacion/capturas/android"
+captures="entrega/Tarea_4/Equipo/AP4_EnBuscaDeJSON/documentacion/capturas/android"
 mkdir -p "$captures"
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n edu.uapa.vandicash.ap3/.MainActivity

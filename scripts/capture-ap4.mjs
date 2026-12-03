@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const output = path.join(process.cwd(), 'entrega', 'AP4_EnBuscaDeJSON', 'documentacion', 'capturas');
+const output = path.join(process.cwd(), 'entrega', 'Tarea_4', 'Equipo', 'AP4_EnBuscaDeJSON', 'documentacion', 'capturas');
 await mkdir(output, { recursive: true });
 const pages = await fetch('http://127.0.0.1:9225/json').then(r => r.json());
 const target = pages.find(page => page.type === 'page');
