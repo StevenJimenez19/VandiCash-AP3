@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
+import { IonicStorageModule } from '@ionic/storage-angular';
 
 import { HomePageModule } from './home.module';
 import { HomePage } from './home.page';
@@ -10,7 +11,7 @@ describe('HomePage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HomePageModule, RouterModule.forRoot([])]
+      imports: [HomePageModule, IonicStorageModule.forRoot(), RouterModule.forRoot([])]
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePage);

@@ -40,3 +40,17 @@ npm run build
 - El flujo de GitHub Actions `Android debug APK` genera un APK de prueba para instalar en un dispositivo Android.
 
 La aplicación usa datos académicos locales y no realiza operaciones financieras reales.
+
+## Unidad V · Integración entre dispositivos
+
+**Descripción.** VandiCash es un simulador académico de préstamos desarrollado con Ionic, Angular, TypeScript y Capacitor para Android. Conserva las cinco pantallas de las entregas anteriores y su modo sin conexión. La nueva función permite compartir los valores de una simulación entre dos teléfonos Android cercanos mediante Bluetooth clásico, sin usar el servidor.
+
+**Objetivo y beneficio.** Una persona puede mostrar a otra el monto, plazo, frecuencia y cuota estimada de una simulación aunque no tenga internet. El receptor puede revisar la información recibida sin registrarla como una solicitud real.
+
+**Funciones principales.** Calcular una cuota ilustrativa; guardar una simulación local y sincronizarla con el servidor de demostración al reconectar; consultar teléfonos ya emparejados; activar o detener la recepción; elegir un receptor; enviar la simulación actual; confirmar el envío solo cuando el receptor valida el mensaje; mostrar la simulación recibida sin guardarla ni enviarla al backend.
+
+**Boceto de la interfaz.** La sección «Compartir entre teléfonos» aparece bajo el simulador. Se despliega con «Compartir por Bluetooth» y muestra, en orden: instrucciones de emparejamiento, «Recibir simulación», «Cargar dispositivos emparejados», selector de teléfono, «Enviar simulación actual», estado de la operación y tarjeta de simulación recibida.
+
+**Implementación.** El proyecto usa Ionic/Angular en TypeScript y un plugin nativo de Capacitor escrito en Java. Ambos teléfonos deben instalar la app, tener Bluetooth activo y estar emparejados en Ajustes. El receptor abre un servicio RFCOMM cifrado con un UUID fijo; el emisor se conecta, envía un JSON pequeño y espera la confirmación del receptor. El plugin valida monto, plazo, frecuencia y versión antes de mostrar el resultado. Android 12 o posterior solicita el permiso «Dispositivos cercanos». La app web solo muestra que la función requiere Android.
+
+**Verificación manual en dos teléfonos.** Instalar el mismo APK en ambos, emparejarlos en Ajustes, abrir VandiCash en ambos y activar «Recibir simulación» en uno. En el otro, cargar dispositivos, seleccionar el receptor y pulsar «Enviar simulación actual». Comprobar que el emisor indique confirmación y el receptor muestre exactamente el monto, plazo, frecuencia y cuota. Repetir con Bluetooth apagado, permiso denegado y recepción detenida: la interfaz debe informar del error sin guardar datos incorrectos. La recepción se detiene al salir de la pantalla. La compilación web se verificó; la compilación Android y la prueba entre dos teléfonos requieren el SDK y dispositivos compatibles.

@@ -1,8 +1,10 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, NgZone, OnDestroy } from '@angular/core';
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { Subscription } from 'rxjs';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular';
 import { NetworkService } from '../network.service';
 import { OfflineService } from '../offline.service';
+import { BluetoothShare, type PairedDevice, type SharedSimulation } from '../bluetooth-share';
 
 @Component({
   selector: 'app-home',
@@ -21,12 +23,22 @@ export class HomePage implements OnDestroy {
   readonly syncing$;
   readonly syncError$;
   syncMessage = '';
+  readonly bluetoothAvailable = Capacitor.getPlatform() === 'android';
+  bluetoothPanelOpen = false;
+  bluetoothBusy = false;
+  bluetoothListening = false;
+  bluetoothStatus = '';
+  pairedDevices: PairedDevice[] = [];
+  selectedAddress = '';
+  receivedSimulation: SharedSimulation | null = null;
+  private bluetoothListeners: PluginListenerHandle[] = [];
   private syncCompletedSubscription: Subscription;
 
   constructor(
     private toastCtrl: ToastController,
     private network: NetworkService,
     private offline: OfflineService,
+    private zone: NgZone,
   ) {
     this.connected$ = network.connected$;
     this.connectionType$ = network.connectionType$;
@@ -40,6 +52,122 @@ export class HomePage implements OnDestroy {
 
   ngOnDestroy(): void {
     this.syncCompletedSubscription.unsubscribe();
+    void this.cleanupBluetooth();
+  }
+
+  ionViewWillLeave(): void {
+    this.bluetoothPanelOpen = false;
+    void this.cleanupBluetooth();
+  }
+
+  async openBluetoothPanel(): Promise<void> {
+    this.bluetoothPanelOpen = !this.bluetoothPanelOpen;
+    if (!this.bluetoothPanelOpen) {
+      await this.cleanupBluetooth();
+      return;
+    }
+    if (!this.bluetoothAvailable || this.bluetoothListeners.length) return;
+    try {
+      this.bluetoothListeners.push(await BluetoothShare.addListener('simulationReceived', value => {
+        this.zone.run(() => {
+          this.receivedSimulation = value;
+          this.bluetoothStatus = 'Simulación recibida. Puedes consultarla abajo.';
+        });
+      }));
+      this.bluetoothListeners.push(await BluetoothShare.addListener('receiveError', value => {
+        this.zone.run(() => { this.bluetoothStatus = value.message; });
+      }));
+    } catch (error) {
+      this.bluetoothStatus = this.bluetoothError(error);
+    }
+  }
+
+  private async bluetoothReady(): Promise<boolean> {
+    if (!this.bluetoothAvailable) {
+      this.bluetoothStatus = 'Esta función requiere la aplicación instalada en Android.';
+      return false;
+    }
+    const result = await BluetoothShare.requestAccess();
+    if (!result.granted) {
+      this.bluetoothStatus = 'Permiso de dispositivos cercanos denegado.';
+      return false;
+    }
+    return true;
+  }
+
+  async loadPairedDevices(): Promise<void> {
+    this.bluetoothBusy = true;
+    try {
+      if (!await this.bluetoothReady()) return;
+      const result = await BluetoothShare.pairedDevices();
+      this.pairedDevices = result.devices;
+      this.bluetoothStatus = result.devices.length
+        ? 'Selecciona el teléfono receptor. Debe tener VandiCash abierto y la recepción activada.'
+        : 'No hay dispositivos emparejados. Empareja los teléfonos en Ajustes y vuelve a cargar la lista.';
+    } catch (error) {
+      this.bluetoothStatus = this.bluetoothError(error);
+    } finally {
+      this.bluetoothBusy = false;
+    }
+  }
+
+  async toggleBluetoothListening(): Promise<void> {
+    this.bluetoothBusy = true;
+    try {
+      if (this.bluetoothListening) {
+        await BluetoothShare.stopListening();
+        this.bluetoothListening = false;
+        this.bluetoothStatus = 'Recepción detenida.';
+      } else if (await this.bluetoothReady()) {
+        await BluetoothShare.startListening();
+        this.bluetoothListening = true;
+        this.bluetoothStatus = 'Esperando una simulación de otro teléfono emparejado…';
+      }
+    } catch (error) {
+      this.bluetoothStatus = this.bluetoothError(error);
+    } finally {
+      this.bluetoothBusy = false;
+    }
+  }
+
+  async sendBluetoothSimulation(): Promise<void> {
+    if (!this.selectedAddress) {
+      this.bluetoothStatus = 'Selecciona un dispositivo antes de enviar.';
+      return;
+    }
+    this.bluetoothBusy = true;
+    this.bluetoothStatus = 'Conectando con el otro teléfono…';
+    try {
+      if (!await this.bluetoothReady()) return;
+      await BluetoothShare.sendSimulation({
+        address: this.selectedAddress,
+        monto: this.monto,
+        plazo: this.plazo,
+        frecuencia: this.frecuencia,
+      });
+      this.bluetoothStatus = 'Envío confirmado por el teléfono receptor.';
+    } catch (error) {
+      this.bluetoothStatus = this.bluetoothError(error);
+    } finally {
+      this.bluetoothBusy = false;
+    }
+  }
+
+  receivedPayment(value: SharedSimulation): number {
+    return value.monto * 1.1 / (value.frecuencia === 'Quincenal' ? value.plazo * 2 : value.plazo);
+  }
+
+  private bluetoothError(error: unknown): string {
+    return error instanceof Error ? error.message : 'No se pudo completar la operación Bluetooth.';
+  }
+
+  private async cleanupBluetooth(): Promise<void> {
+    if (this.bluetoothListening) {
+      try { await BluetoothShare.stopListening(); } catch { /* La actividad puede estar cerrándose. */ }
+      this.bluetoothListening = false;
+    }
+    for (const listener of this.bluetoothListeners) await listener.remove();
+    this.bluetoothListeners = [];
   }
 
   get total(): number {

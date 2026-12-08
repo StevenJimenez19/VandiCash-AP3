@@ -17,6 +17,30 @@
 }
 
 .offline-message { color: #67400b; margin: 8px 4px; }
+.bluetooth-share {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid #dce5df;
+  border-radius: 16px;
+  background: #fff;
+  color: #29433d;
+
+  h2 { margin: 0 0 6px; font-size: 1.1rem; color: #17352f; }
+  p { margin: 8px 0 12px; line-height: 1.45; }
+  ion-button { margin: 10px 0 0; }
+}
+.bluetooth-instructions { font-size: 0.85rem; }
+.bluetooth-device { --background: transparent; margin-top: 10px; }
+.bluetooth-status { padding: 10px; border-radius: 10px; background: #e8f1df; }
+.received-simulation {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f1f6ed;
+  h3 { margin: 0; font-size: 1rem; }
+  p { margin-bottom: 6px; }
+  small { display: block; margin-top: 8px; color: #71817b; }
+}
 .offline-records {
   margin-top: 20px;
   padding: 14px;

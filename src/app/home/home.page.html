@@ -78,6 +78,45 @@
       <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
     </ion-button>
     <ion-button expand="block" fill="outline" (click)="guardarSimulacion()">Guardar simulación de ejemplo</ion-button>
+    <section class="bluetooth-share" aria-labelledby="bluetooth-title">
+      <h2 id="bluetooth-title">Compartir entre teléfonos</h2>
+      <p>Envía esta simulación académica a otro Android cercano por Bluetooth, sin internet.</p>
+      <ion-button expand="block" fill="outline" (click)="openBluetoothPanel()"
+        [attr.aria-expanded]="bluetoothPanelOpen" aria-controls="bluetooth-controls">
+        <ion-icon slot="start" name="bluetooth-outline" aria-hidden="true"></ion-icon>
+        {{ bluetoothPanelOpen ? 'Ocultar opciones Bluetooth' : 'Compartir por Bluetooth' }}
+      </ion-button>
+      <div id="bluetooth-controls" *ngIf="bluetoothPanelOpen">
+        <p *ngIf="!bluetoothAvailable" role="status">Instala la app en Android para usar Bluetooth.</p>
+        <ng-container *ngIf="bluetoothAvailable">
+          <p class="bluetooth-instructions">Empareja ambos teléfonos desde Ajustes. En el receptor pulsa «Recibir»; en el emisor carga los dispositivos, elige el receptor y envía.</p>
+          <ion-button expand="block" [disabled]="bluetoothBusy" (click)="toggleBluetoothListening()">
+            {{ bluetoothListening ? 'Detener recepción' : 'Recibir simulación' }}
+          </ion-button>
+          <ion-button expand="block" fill="outline" [disabled]="bluetoothBusy" (click)="loadPairedDevices()">
+            Cargar dispositivos emparejados
+          </ion-button>
+          <ion-item *ngIf="pairedDevices.length" class="bluetooth-device">
+            <ion-select label="Teléfono receptor" labelPlacement="stacked" interface="action-sheet"
+              placeholder="Seleccionar dispositivo" [(ngModel)]="selectedAddress">
+              <ion-select-option *ngFor="let device of pairedDevices" [value]="device.address">
+                {{ device.name }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-button expand="block" [disabled]="bluetoothBusy || !selectedAddress" (click)="sendBluetoothSimulation()">
+            Enviar simulación actual
+          </ion-button>
+        </ng-container>
+        <p *ngIf="bluetoothStatus" class="bluetooth-status" role="status" aria-live="polite">{{ bluetoothStatus }}</p>
+        <article *ngIf="receivedSimulation as received" class="received-simulation">
+          <h3>Simulación recibida</h3>
+          <p>RD$ {{ received.monto | number:'1.0-0' }} · {{ received.plazo }} meses · {{ received.frecuencia }}</p>
+          <strong>Cuota estimada: RD$ {{ receivedPayment(received) | number:'1.2-2' }}</strong>
+          <small>Ejemplo académico. No se guarda ni se envía al servidor.</small>
+        </article>
+      </div>
+    </section>
     <section class="offline-records" *ngIf="data$ | async as data">
       <h2>Registros de ejemplo</h2>
       <p>Pendientes: {{ data.pendientes.length }} · Confirmadas por servidor: {{ data.sincronizadas.length }}</p>
