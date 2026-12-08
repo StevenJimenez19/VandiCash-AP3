@@ -1,4 +1,4 @@
-import { Component, NgZone, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy } from '@angular/core';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { Subscription } from 'rxjs';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular';
@@ -39,6 +39,7 @@ export class HomePage implements OnDestroy {
     private network: NetworkService,
     private offline: OfflineService,
     private zone: NgZone,
+    private changeDetector: ChangeDetectorRef,
   ) {
     this.connected$ = network.connected$;
     this.connectionType$ = network.connectionType$;
@@ -72,13 +73,18 @@ export class HomePage implements OnDestroy {
         this.zone.run(() => {
           this.receivedSimulation = value;
           this.bluetoothStatus = 'Simulación recibida. Puedes consultarla abajo.';
+          this.changeDetector.markForCheck();
         });
       }));
       this.bluetoothListeners.push(await BluetoothShare.addListener('receiveError', value => {
-        this.zone.run(() => { this.bluetoothStatus = value.message; });
+        this.zone.run(() => {
+          this.bluetoothStatus = value.message;
+          this.changeDetector.markForCheck();
+        });
       }));
     } catch (error) {
       this.bluetoothStatus = this.bluetoothError(error);
+      this.changeDetector.markForCheck();
     }
   }
 
@@ -108,6 +114,7 @@ export class HomePage implements OnDestroy {
       this.bluetoothStatus = this.bluetoothError(error);
     } finally {
       this.bluetoothBusy = false;
+      this.changeDetector.markForCheck();
     }
   }
 
@@ -127,6 +134,7 @@ export class HomePage implements OnDestroy {
       this.bluetoothStatus = this.bluetoothError(error);
     } finally {
       this.bluetoothBusy = false;
+      this.changeDetector.markForCheck();
     }
   }
 
@@ -150,6 +158,7 @@ export class HomePage implements OnDestroy {
       this.bluetoothStatus = this.bluetoothError(error);
     } finally {
       this.bluetoothBusy = false;
+      this.changeDetector.markForCheck();
     }
   }
 
@@ -165,6 +174,7 @@ export class HomePage implements OnDestroy {
     if (this.bluetoothListening) {
       try { await BluetoothShare.stopListening(); } catch { /* La actividad puede estar cerrándose. */ }
       this.bluetoothListening = false;
+      this.changeDetector.markForCheck();
     }
     for (const listener of this.bluetoothListeners) await listener.remove();
     this.bluetoothListeners = [];
