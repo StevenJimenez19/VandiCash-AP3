@@ -4,27 +4,32 @@ import { IonicStorageModule } from '@ionic/storage-angular';
 
 import { HomePageModule } from './home.module';
 import { HomePage } from './home.page';
-import { BluetoothShare, type PairedDevice } from '../bluetooth-share';
-
-vi.mock('@capacitor/core', async importOriginal => {
-  const actual = await importOriginal<typeof import('@capacitor/core')>();
-  return {
-    ...actual,
-    registerPlugin: (name: string) => name === 'BluetoothShare' ? {
-      requestAccess: vi.fn(),
-      pairedDevices: vi.fn(),
-      stopListening: vi.fn(),
-    } : actual.registerPlugin(name),
-  };
-});
+import { BLUETOOTH_SHARE, type PairedDevice } from '../bluetooth-share';
 
 describe('HomePage', () => {
   let component: HomePage;
   let fixture: ComponentFixture<HomePage>;
+  let bluetooth: {
+    requestAccess: ReturnType<typeof vi.fn>;
+    pairedDevices: ReturnType<typeof vi.fn>;
+    startListening: ReturnType<typeof vi.fn>;
+    stopListening: ReturnType<typeof vi.fn>;
+    sendSimulation: ReturnType<typeof vi.fn>;
+    addListener: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
+    bluetooth = {
+      requestAccess: vi.fn(),
+      pairedDevices: vi.fn(),
+      startListening: vi.fn(),
+      stopListening: vi.fn(),
+      sendSimulation: vi.fn(),
+      addListener: vi.fn(),
+    };
     await TestBed.configureTestingModule({
-      imports: [HomePageModule, IonicStorageModule.forRoot(), RouterModule.forRoot([])]
+      imports: [HomePageModule, IonicStorageModule.forRoot(), RouterModule.forRoot([])],
+      providers: [{ provide: BLUETOOTH_SHARE, useValue: bluetooth }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePage);
@@ -40,9 +45,9 @@ describe('HomePage', () => {
     Object.defineProperty(component, 'bluetoothAvailable', { value: true });
     component.bluetoothPanelOpen = true;
     fixture.detectChanges();
-    vi.mocked(BluetoothShare.requestAccess).mockResolvedValue({ granted: true });
+    bluetooth.requestAccess.mockResolvedValue({ granted: true });
     let finish!: (value: { devices: PairedDevice[] }) => void;
-    vi.mocked(BluetoothShare.pairedDevices).mockReturnValue(new Promise(resolve => { finish = resolve; }));
+    bluetooth.pairedDevices.mockReturnValue(new Promise(resolve => { finish = resolve; }));
     const button: HTMLElement & { disabled: boolean } = Array.from(
       fixture.nativeElement.querySelectorAll('ion-button') as NodeListOf<HTMLElement & { disabled: boolean }>,
     ).find(element => element.textContent?.includes('Cargar dispositivos'))!;
@@ -64,8 +69,8 @@ describe('HomePage', () => {
     Object.defineProperty(component, 'bluetoothAvailable', { value: true });
     component.bluetoothPanelOpen = true;
     fixture.detectChanges();
-    vi.mocked(BluetoothShare.requestAccess).mockResolvedValue({ granted: true });
-    vi.mocked(BluetoothShare.pairedDevices).mockRejectedValue(new Error('Activa Bluetooth en los ajustes del teléfono.'));
+    bluetooth.requestAccess.mockResolvedValue({ granted: true });
+    bluetooth.pairedDevices.mockRejectedValue(new Error('Activa Bluetooth en los ajustes del teléfono.'));
 
     await component.loadPairedDevices();
     await fixture.whenStable();

@@ -1,3 +1,4 @@
+import { InjectionToken } from '@angular/core';
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
 export interface SharedSimulation {
@@ -11,7 +12,7 @@ export interface PairedDevice {
   name: string;
 }
 
-interface BluetoothSharePlugin {
+export interface BluetoothSharePlugin {
   requestAccess(): Promise<{ granted: boolean }>;
   pairedDevices(): Promise<{ devices: PairedDevice[] }>;
   startListening(): Promise<void>;
@@ -22,3 +23,7 @@ interface BluetoothSharePlugin {
 }
 
 export const BluetoothShare = registerPlugin<BluetoothSharePlugin>('BluetoothShare');
+export const BLUETOOTH_SHARE = new InjectionToken<BluetoothSharePlugin>('BluetoothShare', {
+  providedIn: 'root',
+  factory: () => BluetoothShare,
+});

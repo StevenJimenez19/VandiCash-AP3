@@ -1,10 +1,10 @@
-import { ChangeDetectorRef, Component, NgZone, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, NgZone, OnDestroy } from '@angular/core';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { Subscription } from 'rxjs';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular';
 import { NetworkService } from '../network.service';
 import { OfflineService } from '../offline.service';
-import { BluetoothShare, type PairedDevice, type SharedSimulation } from '../bluetooth-share';
+import { BLUETOOTH_SHARE, type BluetoothSharePlugin, type PairedDevice, type SharedSimulation } from '../bluetooth-share';
 
 @Component({
   selector: 'app-home',
@@ -40,6 +40,7 @@ export class HomePage implements OnDestroy {
     private offline: OfflineService,
     private zone: NgZone,
     private changeDetector: ChangeDetectorRef,
+    @Inject(BLUETOOTH_SHARE) private bluetooth: BluetoothSharePlugin,
   ) {
     this.connected$ = network.connected$;
     this.connectionType$ = network.connectionType$;
@@ -69,14 +70,14 @@ export class HomePage implements OnDestroy {
     }
     if (!this.bluetoothAvailable || this.bluetoothListeners.length) return;
     try {
-      this.bluetoothListeners.push(await BluetoothShare.addListener('simulationReceived', value => {
+      this.bluetoothListeners.push(await this.bluetooth.addListener('simulationReceived', value => {
         this.zone.run(() => {
           this.receivedSimulation = value;
           this.bluetoothStatus = 'Simulación recibida. Puedes consultarla abajo.';
           this.changeDetector.markForCheck();
         });
       }));
-      this.bluetoothListeners.push(await BluetoothShare.addListener('receiveError', value => {
+      this.bluetoothListeners.push(await this.bluetooth.addListener('receiveError', value => {
         this.zone.run(() => {
           this.bluetoothStatus = value.message;
           this.changeDetector.markForCheck();
@@ -93,7 +94,7 @@ export class HomePage implements OnDestroy {
       this.bluetoothStatus = 'Esta función requiere la aplicación instalada en Android.';
       return false;
     }
-    const result = await BluetoothShare.requestAccess();
+    const result = await this.bluetooth.requestAccess();
     if (!result.granted) {
       this.bluetoothStatus = 'Permiso de dispositivos cercanos denegado.';
       return false;
@@ -105,7 +106,7 @@ export class HomePage implements OnDestroy {
     this.bluetoothBusy = true;
     try {
       if (!await this.bluetoothReady()) return;
-      const result = await BluetoothShare.pairedDevices();
+      const result = await this.bluetooth.pairedDevices();
       this.pairedDevices = result.devices;
       this.bluetoothStatus = result.devices.length
         ? 'Selecciona el teléfono receptor. Debe tener VandiCash abierto y la recepción activada.'
@@ -122,11 +123,11 @@ export class HomePage implements OnDestroy {
     this.bluetoothBusy = true;
     try {
       if (this.bluetoothListening) {
-        await BluetoothShare.stopListening();
+        await this.bluetooth.stopListening();
         this.bluetoothListening = false;
         this.bluetoothStatus = 'Recepción detenida.';
       } else if (await this.bluetoothReady()) {
-        await BluetoothShare.startListening();
+        await this.bluetooth.startListening();
         this.bluetoothListening = true;
         this.bluetoothStatus = 'Esperando una simulación de otro teléfono emparejado…';
       }
@@ -147,7 +148,7 @@ export class HomePage implements OnDestroy {
     this.bluetoothStatus = 'Conectando con el otro teléfono…';
     try {
       if (!await this.bluetoothReady()) return;
-      await BluetoothShare.sendSimulation({
+      await this.bluetooth.sendSimulation({
         address: this.selectedAddress,
         monto: this.monto,
         plazo: this.plazo,
@@ -172,7 +173,7 @@ export class HomePage implements OnDestroy {
 
   private async cleanupBluetooth(): Promise<void> {
     if (this.bluetoothListening) {
-      try { await BluetoothShare.stopListening(); } catch { /* La actividad puede estar cerrándose. */ }
+      try { await this.bluetooth.stopListening(); } catch { /* La actividad puede estar cerrándose. */ }
       this.bluetoothListening = false;
       this.changeDetector.markForCheck();
     }
