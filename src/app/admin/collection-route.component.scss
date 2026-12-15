@@ -13,9 +13,9 @@
 }
 .route-map {
   height: clamp(250px, 52vh, 420px);
-  border: 1px solid var(--pale, #e1e9e1);
+  border: 1px solid var(--pale, var(--vc-line));
   border-radius: 12px;
-  background: #e5ebe6;
+  background: var(--vc-map);
   isolation: isolate;
 }
 .map-controls {
@@ -39,7 +39,7 @@
     width: .65rem;
     height: .65rem;
     margin-inline-end: .3rem;
-    border: 1px solid #fff;
+    border: 1px solid var(--vc-surface);
     border-radius: 50%;
     background: var(--legend);
   }
@@ -66,7 +66,7 @@
   width: 100%;
   gap: 1rem;
   padding: .75rem .25rem;
-  border-bottom: 1px solid var(--pale, #e1e9e1);
+  border-bottom: 1px solid var(--pale, var(--vc-line));
   justify-content: space-between;
   align-items: center;
   small { display: block; }

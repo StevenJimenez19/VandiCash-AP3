@@ -1,0 +1,12 @@
+# Conservar los bytes originales de entregables y recursos binarios.
+*.pdf binary
+*.apk binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.zip binary

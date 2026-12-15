@@ -1,3 +1,6 @@
+import { ThemeService } from './core/theme.service';
+import { ConnectivityService } from './core/connectivity.service';
+import { NoticeCenter } from './core/notice-center.service';
 import { Component, OnInit } from '@angular/core';
 import { OfflineService } from './offline.service';
 import { AuthService } from './core/auth.service';
@@ -20,7 +23,7 @@ export class AppComponent implements OnInit {
     {view:'profile',label:'Perfil',icon:'person-outline'},
     {view:'settings',label:'Configuración',icon:'settings-outline'},
   ];
-  constructor(private offline: OfflineService, public auth: AuthService) {}
+  constructor(private offline: OfflineService, public auth: AuthService, public notices: NoticeCenter, public theme: ThemeService, public connectivity: ConnectivityService) {}
 
   ngOnInit(): void {
     void this.offline.start().catch(() => undefined);

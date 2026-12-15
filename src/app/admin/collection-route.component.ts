@@ -51,6 +51,7 @@ export class CollectionRouteComponent implements AfterViewInit, OnChanges, OnDes
   private centered = false;
   private appState?: PluginListenerHandle;
   private destroyed = false;
+  private tileTimeout?: ReturnType<typeof setTimeout>;
   private readonly insideBefore = signal<boolean | undefined>(undefined);
   readonly transition = signal('');
 
@@ -196,6 +197,7 @@ export class CollectionRouteComponent implements AfterViewInit, OnChanges, OnDes
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    clearTimeout(this.tileTimeout);
     this.pause();
     void this.appState?.remove().catch(() => undefined);
     this.map?.remove();
@@ -260,6 +262,7 @@ export class CollectionRouteComponent implements AfterViewInit, OnChanges, OnDes
   private updateTiles(): void {
     if (!this.map) return;
     if (!this.online) {
+      clearTimeout(this.tileTimeout);
       if (this.tiles) this.map.removeLayer(this.tiles);
       this.tiles = undefined;
       this.mapState.set('offline');
@@ -272,8 +275,16 @@ export class CollectionRouteComponent implements AfterViewInit, OnChanges, OnDes
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     });
     this.tiles = tiles;
-    tiles.on('tileload', () => { if (this.tiles === tiles) this.mapState.set('ready'); });
-    tiles.on('tileerror', () => { if (this.tiles === tiles) this.mapState.set('error'); });
+    clearTimeout(this.tileTimeout);
+    this.tileTimeout = setTimeout(() => {
+      if (this.tiles === tiles && this.mapState() === 'loading') this.mapState.set('error');
+    }, 12000);
+    tiles.on('tileload', () => {
+      if (this.tiles === tiles) { clearTimeout(this.tileTimeout); this.mapState.set('ready'); }
+    });
+    tiles.on('tileerror', () => {
+      if (this.tiles === tiles) { clearTimeout(this.tileTimeout); this.mapState.set('error'); }
+    });
     tiles.addTo(this.map);
   }
 

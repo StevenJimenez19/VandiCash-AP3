@@ -1,4 +1,9 @@
-import { ChangeDetectorRef, Component, HostBinding, OnDestroy, Optional } from '@angular/core';
+import { ThemeService } from '../core/theme.service';
+import { AppearanceComponent } from '../core/appearance.component';
+import { ConnectivityIndicatorComponent } from '../core/connectivity-indicator.component';
+import { NoticePanelComponent } from '../avisos/notice-panel.component';
+import { NoticeCenter } from '../core/notice-center.service';
+import { ChangeDetectorRef, Component, OnDestroy, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -23,7 +28,7 @@ const AUDIT_LABELS:Record<string,string>={
  manage_client:'Asociación de cliente',update_client_contact:'Contacto actualizado',
  grant_loan:'Préstamo otorgado',reject_request:'Solicitud rechazada',update_lender_settings:'Preferencias actualizadas',
 };
-@Component({selector:'app-admin',standalone:true,imports:[CommonModule,FormsModule,RouterModule,IonicModule,LongPressDirective,PinchZoomDirective,CollectionRouteComponent],templateUrl:'./admin.page.html',styleUrls:['./admin.page.scss']})
+@Component({selector:'app-admin',standalone:true,imports:[AppearanceComponent,ConnectivityIndicatorComponent,NoticePanelComponent,CommonModule,FormsModule,RouterModule,IonicModule,LongPressDirective,PinchZoomDirective,CollectionRouteComponent],templateUrl:'./admin.page.html',styleUrls:['./admin.page.scss']})
 export class AdminPage extends ManagementPage implements OnDestroy {
  view:View='home';clientId='';loanId='';installmentId='';paymentId='';
  clientState='all';loanFilter='all';loanSearch='';historySearch='';noticeFilter='all';
@@ -42,12 +47,10 @@ export class AdminPage extends ManagementPage implements OnDestroy {
  routeVisible=false;
  draftId='';
  private snapshotDate=0;
- readonly connections;private subscriptions=new Subscription();private media=window.matchMedia('(prefers-color-scheme: dark)');
- private darkSystem=this.media.matches;private mediaListener=(event:MediaQueryListEvent)=>{this.darkSystem=event.matches;this.detector?.markForCheck();};
- @HostBinding('class.admin-dark') get dark():boolean {return this.preferences.theme==='dark'||(this.preferences.theme==='system'&&this.darkSystem);}
- constructor(auth:AuthService,private lenderService:LendingService,private dialogs:AlertController,private router:Router,private route:ActivatedRoute,network:NetworkService,@Optional() detector:ChangeDetectorRef|null=null,@Optional() private workspace:LenderWorkspaceService|null=null) {
+ readonly connections;private subscriptions=new Subscription();
+ constructor(auth:AuthService,private lenderService:LendingService,private dialogs:AlertController,private router:Router,private route:ActivatedRoute,network:NetworkService,@Optional() detector:ChangeDetectorRef|null=null,@Optional() private workspace:LenderWorkspaceService|null=null, @Optional() public noticeCenter:NoticeCenter|null=null, @Optional() public theme:ThemeService|null=null) {
   super(auth,lenderService,dialogs,detector);this.connections=network.connected$;
-  this.media.addEventListener('change',this.mediaListener);
+  this.preferences.theme = theme?.preference$.value ?? 'system';
   this.subscriptions.add(route.queryParamMap.subscribe(params=>{
    const value=params.get('view') as View;this.view=VIEWS.includes(value)?value:'home';
    this.clientId=params.get('client')||'';this.loanId=params.get('loan')||'';this.installmentId=params.get('installment')||'';this.paymentId=params.get('payment')||'';
@@ -80,7 +83,7 @@ export class AdminPage extends ManagementPage implements OnDestroy {
       this.accountEmail = snapshot.email;
       if (snapshot.settings && this.view !== 'settings') {
        const s = snapshot.settings;
-       this.preferences = { rate: Number(s.default_rate), months: s.default_months, frequency: s.default_frequency, theme: s.theme };
+       this.preferences = { rate: Number(s.default_rate), months: s.default_months, frequency: s.default_frequency, theme: this.theme?.preference$.value ?? s.theme };
       }
       if (this.view !== 'personal') {
        const p = snapshot.profile;
@@ -109,7 +112,7 @@ export class AdminPage extends ManagementPage implements OnDestroy {
    this.subscriptions.add(workspace.message$.subscribe(message => { this.syncMessage = message; this.detector?.markForCheck(); }));
   }
  }
- override ngOnDestroy():void {super.ngOnDestroy();this.subscriptions.unsubscribe();this.media.removeEventListener('change',this.mediaListener);}
+ override ngOnDestroy():void {super.ngOnDestroy();this.subscriptions.unsubscribe();}
  override async ionViewWillEnter():Promise<void> {
   this.routeVisible = true;
   this.restorePayment();
@@ -222,7 +225,7 @@ export class AdminPage extends ManagementPage implements OnDestroy {
  }
  auditLabel(operation:AuditOperation):string {return AUDIT_LABELS[operation.action]??'Operación registrada';}
  get visibleNotices():Notice[] {return this.notices.filter(n=>this.noticeFilter==='all'||!n.read_at);}
- get unread():number {return this.notices.filter(n=>!n.read_at).length;}
+ get unread():number {return (this.noticeCenter?.notices$.value ?? this.notices).filter(n=>!n.read_at).length;}
  get preview():{principal:number;interest:number}[] {try{return flatSchedule(Number(this.form.principal),Number(this.form.rate),Number(this.form.months),this.form.frequency);}catch{return [];}}
  get paymentLimit():number {
   const rows = this.queueSupported && !this.pendingPayment ? this.projected : this.data.installments;
@@ -338,6 +341,7 @@ export class AdminPage extends ManagementPage implements OnDestroy {
  }
  async savePassword():Promise<void> {if(this.personal.password.length<8){this.message='Usa una contraseña de al menos 8 caracteres.';return;}await this.run(async()=>{await this.auth.password(this.personal.password);this.personal.password='';},'Contraseña actualizada.');}
  async saveSettings():Promise<void> {
+  this.preferences.theme = this.theme?.preference$.value ?? this.preferences.theme;
   if(this.queueSupported){await this.queue('settings',{...this.preferences});return;}
   await this.run(async()=>{await this.lenderService.rpc('update_lender_settings',{p_rate:Number(this.preferences.rate),p_months:Number(this.preferences.months),p_frequency:this.preferences.frequency,p_theme:this.preferences.theme});},'Configuración guardada. Se aplicará a los préstamos nuevos.');
  }

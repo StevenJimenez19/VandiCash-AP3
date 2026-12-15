@@ -56,7 +56,9 @@ export class OfflineService {
     this.auth.profile$.pipe(distinctUntilChanged((a, b) => a?.id === b?.id)).subscribe(profile => {
       this.data$.next(empty());
       this.syncError$.next('');
-      if (profile && this.actor) void this.synchronize();
+      if (profile && this.actor) void this.open().catch(() => {
+        this.syncError$.next('No se pudo abrir el almacenamiento local. Vuelve a intentar.');
+      });
     });
     await this.network.start();
     try {

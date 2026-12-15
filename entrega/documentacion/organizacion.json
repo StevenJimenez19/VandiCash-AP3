@@ -1,0 +1,115 @@
+{
+  "backup_id": "VandiCash-AP3-organizacion-20261215-174427Z",
+  "backup_verified_files": 49727,
+  "backup_verified_bytes": 13078959287,
+  "git_history_bundle_verified": true,
+  "removed": [
+    {
+      "ruta": "entrega/Tarea_3",
+      "archivos_respaldados": 20,
+      "bytes": 436560
+    },
+    {
+      "ruta": "entrega/Tarea_4",
+      "archivos_respaldados": 27,
+      "bytes": 1530691
+    },
+    {
+      "ruta": "entrega/Entrega Unidad 6",
+      "archivos_respaldados": 1,
+      "bytes": 13496885
+    },
+    {
+      "ruta": "output",
+      "archivos_respaldados": 6,
+      "bytes": 555058
+    },
+    {
+      "ruta": "backend",
+      "archivos_respaldados": 2,
+      "bytes": 5936
+    },
+    {
+      "ruta": "tmp",
+      "archivos_respaldados": 49655,
+      "bytes": 13044405558
+    },
+    {
+      "ruta": "CORRECCIONES_UNIDAD_VI.md",
+      "archivos_respaldados": 1,
+      "bytes": 10955
+    },
+    {
+      "ruta": "ENTORNO_ANDROID.md",
+      "archivos_respaldados": 1,
+      "bytes": 6669
+    },
+    {
+      "ruta": "MEJORAS_CONECTIVIDAD_APARIENCIA.md",
+      "archivos_respaldados": 1,
+      "bytes": 7407
+    },
+    {
+      "ruta": "scripts/capture-ap4.mjs",
+      "archivos_respaldados": 1,
+      "bytes": 3273
+    },
+    {
+      "ruta": "scripts/emulator-ap4.sh",
+      "archivos_respaldados": 1,
+      "bytes": 1650
+    },
+    {
+      "ruta": "entrega/APK/VandiCash-AP5-Bluetooth.apk",
+      "archivos_respaldados": 1,
+      "bytes": 5344876
+    },
+    {
+      "ruta": "entrega/APK/VandiCash-UnidadVI-debug-20261215-165020Z.apk",
+      "archivos_respaldados": 1,
+      "bytes": 6343038
+    },
+    {
+      "ruta": "entrega/APK/VandiCash-UnidadVI-debug-20261215-165020Z.apk.sha256",
+      "archivos_respaldados": 1,
+      "bytes": 113
+    },
+    {
+      "ruta": "entrega/APK/VandiCash-UnidadVI-debug-20261215-173212Z.apk",
+      "archivos_respaldados": 1,
+      "bytes": 6770425
+    },
+    {
+      "ruta": "entrega/APK/VandiCash-UnidadVI-debug-20261215-173212Z.apk.sha256",
+      "archivos_respaldados": 1,
+      "bytes": 113
+    }
+  ],
+  "preserved": [
+    "src",
+    "android",
+    "supabase/migrations",
+    "scripts actuales",
+    "node_modules",
+    "www",
+    "configuracion local"
+  ],
+  "remote_database_changes": false,
+  "documentation": {
+    "current": "Guia VandiCash.pdf",
+    "pages": 12,
+    "visually_reviewed_pages": 12,
+    "replaced_word_external_backup": "documentacion-reemplazada/Guia VandiCash.docx"
+  },
+  "verification_after_cleanup": {
+    "date": "2026-12-15",
+    "lint": "passed",
+    "unit_tests": 43,
+    "unit_test_files": 13,
+    "local_postgresql_checks": 93,
+    "brave_suite": "passed_with_isolated_fixtures",
+    "apk6_matching_web_assets": 1513,
+    "apk_hashes_match_manifest": true,
+    "physical_android_runtime": "pending_no_device_connected"
+  }
+}

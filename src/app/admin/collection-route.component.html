@@ -147,8 +147,8 @@
     @switch (device.sensor()) {
       @case ('off') { Sensor desactivado. }
       @case ('waiting') { Esperando lecturas del acelerómetro… }
-      @case ('unavailable') { Sensor no disponible o bloqueado en este dispositivo o navegador. }
-      @case ('denied') { Permiso del sensor denegado. }
+      @case ('unavailable') { No se recibieron lecturas del sensor. Usa HTTPS o localhost y revisa que tu dispositivo tenga acelerómetro y que el navegador permita sensores de movimiento. }
+      @case ('denied') { Permiso del sensor denegado. Habilita el acceso a sensores de movimiento en los ajustes del navegador y vuelve a activar el sensor. }
       @case ('active') { Sensor activo. {{ device.moving() ? 'Movimiento detectado.' : 'Dispositivo en reposo.' }} }
     }
   </p>

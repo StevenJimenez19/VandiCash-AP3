@@ -1,3 +1,6 @@
+import { ConnectivityIndicatorComponent } from '../core/connectivity-indicator.component';
+import { AccountOfflineStore } from '../core/lender-offline-store';
+import { ClientNavigationComponent } from '../core/client-navigation.component';
 import { ChangeDetectorRef, Component, OnDestroy, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +15,7 @@ import { balance, todayDO, dayOffset, Installment, Loan, LoanRequest, Payment, P
 import { operationId } from '../core/admin-tools';
 interface PaymentForm {loan:string;installment:string;amount:number;method:string;reference:string;date:string}
 
-@Component({selector:'app-management',standalone:true,imports:[CommonModule,FormsModule,RouterLink,IonicModule,LongPressDirective,PinchZoomDirective],templateUrl:'./management.page.html',styleUrls:['./management.page.scss']})
+@Component({selector:'app-management',standalone:true,imports:[ConnectivityIndicatorComponent,ClientNavigationComponent,CommonModule,FormsModule,RouterLink,IonicModule,LongPressDirective,PinchZoomDirective],templateUrl:'./management.page.html',styleUrls:['./management.page.scss']})
 export class ManagementPage implements OnDestroy {
  data:Awaited<ReturnType<LendingService['snapshot']>>={profiles:[],relationships:[],requests:[],loans:[],installments:[],payments:[],allocations:[]};
  tab='dashboard'; busy=false; message=''; loaded=false; search=''; clientFilter=''; selectedClient='';
@@ -21,6 +24,7 @@ export class ManagementPage implements OnDestroy {
  payment:PaymentForm={loan:'',installment:'',amount:0,method:'cash',reference:'',date:todayDO()};
  protected pendingPayment?:{signature:string;key:string;paidAt:string;payload:PaymentForm};
  private clientRefresh?:Subscription;
+ private readonly portfolioCache = new AccountOfflineStore<{data?: Awaited<ReturnType<LendingService['snapshot']>>}>('vandicash-client-portfolio',()=>({}));
  private get paymentStorageKey():string {return `vandicash-payment-intent:${this.auth.profile$.value?.id}`;}
  restorePayment():void {
   const saved=localStorage.getItem(this.paymentStorageKey);
@@ -38,12 +42,32 @@ export class ManagementPage implements OnDestroy {
  constructor(public auth:AuthService,private service:LendingService,private alerts:AlertController,@Optional() protected detector:ChangeDetectorRef|null=null) {}
  async installmentDetail(i:Installment):Promise<void> {const alert=await this.alerts.create({header:`Cuota ${i.number}`,message:`${i.due_date} · ${this.status(i)} · Saldo RD$ ${balance(i).toFixed(2)}`,buttons:['Cerrar']});await alert.present();}
  get admin():boolean {return this.auth.profile$.value?.role==='lender';}
- async ionViewWillEnter():Promise<void> {this.loaded=false;this.data={profiles:[],relationships:[],requests:[],loans:[],installments:[],payments:[],allocations:[]};this.receipt=undefined;this.pendingPayment=undefined;await this.load();if(this.admin)this.restorePayment();}
+ async ionViewWillEnter():Promise<void> {this.loaded=false;this.data={profiles:[],relationships:[],requests:[],loans:[],installments:[],payments:[],allocations:[]};this.receipt=undefined;this.pendingPayment=undefined;await this.load();this.selectedLoan=new URLSearchParams(window.location.search).get('loan') || '';if(this.admin)this.restorePayment();}
  ionViewDidEnter():void {if(!this.admin)this.clientRefresh=this.service.refreshWhileVisible(()=>void this.load());}
  ionViewWillLeave():void {this.clientRefresh?.unsubscribe();}
  ngOnDestroy():void {this.ionViewWillLeave();}
  async load():Promise<void> {
-  await this.run(async()=>{await this.auth.refresh();const user=this.auth.profile$.value?.id;const snapshot=await this.service.snapshot();if(user!==this.auth.profile$.value?.id)return;this.data=snapshot;this.loaded=true;this.today=todayDO();});
+  await this.run(async()=>{
+   const user=this.auth.profile$.value?.id;
+   if(!user)return;
+   const cached = !this.admin ? await this.portfolioCache.read(user).catch(()=>({data:undefined})) : undefined;
+   if(this.auth.profile$.value?.id!==user)return;
+   if(cached?.data){this.data=cached.data;this.loaded=true;}
+   try {
+    if(!navigator.onLine)throw new Error('Sin conexión.');
+    await this.auth.refresh();const snapshot=await this.service.snapshot();
+    if(user!==this.auth.profile$.value?.id)return;
+    this.data=snapshot;this.loaded=true;this.today=todayDO();
+    if(!this.admin)await this.portfolioCache.update(user,cache=>{cache.data=snapshot;});
+   }catch(error){
+    if(this.auth.profile$.value?.id!==user){
+     this.data={profiles:[],relationships:[],requests:[],loans:[],installments:[],payments:[],allocations:[]};this.loaded=false;
+     throw error;
+    }
+    if(!cached?.data)throw error;
+    throw new Error('No se pudo actualizar. Se muestra la cartera guardada en este dispositivo.');
+   }
+  });
  }
  async run(action:()=>Promise<void>,success=''):Promise<void> {
   if(this.busy) return;this.busy=true;this.message='';

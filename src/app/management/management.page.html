@@ -1,4 +1,4 @@
-<ion-header class="ion-no-border"><ion-toolbar><ion-buttons slot="start"><ion-menu-button menu="principal"></ion-menu-button></ion-buttons><ion-title><span class="brand-vandi">vandi</span><span class="brand-cash">cash</span></ion-title><ion-buttons slot="end"><ion-button [disabled]="busy" (click)="load()">Actualizar</ion-button></ion-buttons></ion-toolbar></ion-header>
+<ion-header class="ion-no-border"><ion-toolbar><ion-buttons slot="start"><ion-menu-button menu="principal"></ion-menu-button></ion-buttons><ion-title><span class="brand-vandi">vandi</span><span class="brand-cash">cash</span></ion-title><app-connectivity-indicator slot="end" (refreshRequested)="load()"></app-connectivity-indicator></ion-toolbar></ion-header>
 <ion-content><main class="management-shell">
  <section class="page-heading"><p class="eyebrow">{{ admin ? 'ADMINISTRACIÓN' : 'MIS FINANZAS' }}</p><h1>{{ admin ? 'Panel del prestamista' : 'Mis préstamos' }}</h1><p>{{ auth.profile$.value?.full_name }} · Fechas de cobro en República Dominicana</p></section>
  <p *ngIf="busy" role="status">Consultando Supabase…</p><p *ngIf="message" class="error" role="status">{{ message }}</p>
@@ -41,3 +41,5 @@
  </ng-container>
 <ion-card *ngIf="receipt as p"><ion-card-header><ion-card-title>Comprobante de pago</ion-card-title></ion-card-header><ion-card-content><p>Pellizca para ampliar; doble toque para restablecer.</p><pre appPinchZoom style="white-space:pre-wrap;overflow-wrap:anywhere">VandiCash&#10;Número: {{ p.id }}&#10;Préstamo: {{ p.loan_id }}&#10;Cliente: {{ name(loan(p.loan_id)!.client_id) }}&#10;Importe: {{ p.amount | currency:'DOP':'RD$ ' }}&#10;Fecha: {{ p.paid_at }}&#10;Método: {{ p.method }}&#10;Referencia: {{ p.reference }}</pre><ion-button fill="clear" (click)="receipt=undefined">Cerrar comprobante</ion-button></ion-card-content></ion-card>
 </main></ion-content>
+
+<app-client-navigation *ngIf="!admin"></app-client-navigation>

@@ -1,20 +1,20 @@
 .menu-toolbar {
-  --background: #f8f7f2;
-  --color: #17352f;
+  --background: var(--vc-canvas);
+  --color: var(--vc-text);
 }
 
 .brand-vandi {
-  color: #14765c;
+  color: var(--vc-accent);
   font-weight: 700;
 }
 
 .brand-cash {
-  color: #18342f;
+  color: var(--vc-text);
   font-weight: 400;
 }
 
 .menu-content {
-  --background: #f8f7f2;
+  --background: var(--vc-canvas);
 }
 
 .menu-intro {
@@ -24,12 +24,12 @@
   margin: 18px 16px 12px;
   padding: 16px;
   border-radius: 18px;
-  background: #e8f1df;
-  color: #17352f;
+  background: var(--vc-soft);
+  color: var(--vc-text);
 
   p {
     margin: 4px 0 0;
-    color: #6f807a;
+    color: var(--vc-muted);
     font-size: 0.82rem;
   }
 }
@@ -40,8 +40,8 @@
   height: 44px;
   place-items: center;
   border-radius: 14px;
-  background: #17785d;
-  color: white;
+  background: var(--vc-brand);
+  color: var(--vc-brand-contrast);
   font-weight: 700;
 }
 
@@ -53,7 +53,7 @@ ion-menu ion-list {
 ion-menu ion-item {
   --background: transparent;
   --border-radius: 12px;
-  --color: #29433d;
+  --color: var(--vc-text);
   margin-bottom: 6px;
 }
 
@@ -65,6 +65,6 @@ ion-menu ion-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #74847e;
+  color: var(--vc-muted);
   font-size: 0.8rem;
 }

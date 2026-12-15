@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
-const { readFile } = require('node:fs/promises');
+const { readFile, mkdir } = require('node:fs/promises');
 const { join, extname } = require('node:path');
 const { chromium } = require('playwright-core');
 
@@ -19,6 +19,7 @@ const portfolio = {
   payments:[], allocations:[],
 };
 let notices = [];
+let refuseNextNoticeRead = false;
 const receipts = new Map();
 let unavailable = false;
 let loseFirstResponse = true;
@@ -56,6 +57,7 @@ async function intercept(route) {
   const path = url.pathname;
   const finish = (json,status=200) => route.fulfill({status,json,headers:{'access-control-allow-origin':'*'}});
   if (unavailable) return finish({code:'PGRST000',message:'Database unavailable'},503);
+  if (path === '/auth/v1/health') return finish({status:'ok'});
   if (path === '/auth/v1/token') {
     const id = request.postDataJSON().email === 'lender@example.test' ? lender : client;
     return finish({access_token:token(id),refresh_token:'test-refresh',expires_in:3600,token_type:'bearer',user:user(id)});
@@ -102,7 +104,27 @@ async function intercept(route) {
   if (table === 'lender_clients') return finish(portfolio.relationships);
   if (table === 'payment_allocations') return finish(portfolio.allocations);
   if (table === 'loan_requests') return finish([]);
-  if (table === 'notifications') return finish(notices);
+  if (table === 'notifications') {
+    const noticeId = url.searchParams.get('id')?.slice(3);
+    const notice = notices.find(item => item.id === noticeId);
+    if (request.method() === 'PATCH') {
+      assert.equal(id, client);
+      if (request.postDataJSON().deleted_at) {
+        if (!notice) return finish([]);
+        notice.deleted_at=request.postDataJSON().deleted_at;
+        return finish([{id:notice.id}]);
+      }
+      assert.equal(url.searchParams.get('read_at'), 'is.null');
+      if (refuseNextNoticeRead) {
+        refuseNextNoticeRead = false;
+        return finish({code:'42501',message:'Lectura no confirmada'},403);
+      }
+      if (!notice || notice.read_at) return finish([]);
+      notice.read_at = request.postDataJSON().read_at;
+      return finish([{read_at:notice.read_at}]);
+    }
+    return finish(noticeId ? notices.filter(item => item.id === noticeId) : notices);
+  }
   if (table === 'client_registration_drafts') return finish(registrations);
   if (table === 'collection_locations') return finish([routePoint]);
   return finish(portfolio[table] ?? []);
@@ -194,6 +216,75 @@ async function testCollectionRoute(page, context, base) {
   } finally { await cdp.detach(); }
 }
 
+async function waitForAppearance(page,selector='app-admin') {
+  await page.locator(selector).waitFor();
+  await page.locator('app-connectivity-indicator [data-state=online]').first().waitFor();
+  await page.waitForTimeout(150);
+  await page.waitForFunction(selector=>{
+    const element=document.querySelector(selector);
+    return element && getComputedStyle(element).opacity === '1' && !element.classList.contains('ion-page-invisible') && !element.classList.contains('ion-page-hidden');
+  },selector);
+  await page.locator('ion-toast').waitFor({state:'hidden'});
+  await page.waitForTimeout(400);
+}
+async function testAppearance(page, base) {
+  await mkdir('entrega/documentacion/evidencias',{recursive:true});
+  assert.deepEqual(await page.locator('.admin-footer nav a span').allTextContents(),['Inicio','Cartera','Ruta','Avisos','Perfil']);
+  assert.equal(await page.locator('.admin-header ion-icon[name="notifications-outline"]').count(),0);
+  assert.equal(await page.locator('.workspace-sync').count(),0);
+  await page.goto(base+'/admin?view=settings');
+  const appearance=page.getByRole('combobox',{name:'Apariencia',exact:true});
+  await appearance.selectOption('dark');
+  await page.waitForFunction(()=>document.documentElement.dataset.theme === 'dark');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('vandicash-appearance')),'dark');
+  await page.reload();
+  await page.waitForFunction(()=>document.documentElement.dataset.theme === 'dark');
+  await waitForAppearance(page);
+  await page.screenshot({path:'entrega/documentacion/evidencias/admin-dark.png',fullPage:true});
+  const text=await page.locator('app-admin .heading h1').evaluate(el=>getComputedStyle(el).color);
+  assert.equal(text,'rgb(237, 245, 239)');
+  await page.goto(base+'/admin?view=home');
+  await page.getByRole('heading',{name:/Buen día/}).waitFor();
+  await waitForAppearance(page);
+  await page.screenshot({path:'entrega/documentacion/evidencias/home-dark.png'});
+  await page.locator('app-admin ion-content').evaluate(content=>content.scrollToBottom(0));
+  const headerBounds=await page.locator('app-admin > ion-header').boundingBox();
+  const footerBounds=await page.locator('.admin-footer').boundingBox();
+  assert.ok(headerBounds && headerBounds.y >= 0 && headerBounds.y < 10);
+  assert.ok(footerBounds && footerBounds.y + footerBounds.height <= 845);
+  await page.locator('app-admin ion-content').evaluate(content=>content.scrollToTop(0));
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:844});
+    assert.ok(await page.evaluate(()=>document.body.scrollWidth <= innerWidth));
+    assert.ok(await page.locator('.admin-footer').isVisible());
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+'/login');
+  await page.waitForFunction(()=>document.documentElement.dataset.theme === 'dark');
+  await waitForAppearance(page,'app-login');
+  await page.screenshot({path:'entrega/documentacion/evidencias/login-dark.png'});
+  assert.ok(await page.locator('app-connectivity-indicator').isVisible());
+  await page.goto(base+'/admin?view=settings');
+  await appearance.selectOption('system');
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.waitForFunction(()=>document.documentElement.dataset.theme === 'dark');
+  await page.emulateMedia({colorScheme:'light'});
+  await page.waitForFunction(()=>document.documentElement.dataset.theme === 'light');
+  await appearance.selectOption('light');
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.waitForFunction(()=>document.documentElement.dataset.theme === 'light');
+  await waitForAppearance(page);
+  await page.screenshot({path:'entrega/documentacion/evidencias/admin-light.png',fullPage:true});
+  await appearance.selectOption('dark');
+  await page.goto(base+'/admin?view=home');
+  await page.locator('app-admin app-connectivity-indicator .connection-pill').click();
+  await page.getByRole('heading',{name:'En línea',exact:true}).waitFor();
+  await page.getByText('Internet y Supabase accesibles.',{exact:false}).waitFor();
+  await page.locator('ion-popover').getByRole('button',{name:'Cerrar',exact:true}).click();
+  await page.locator('ion-popover').waitFor({state:'hidden'});
+  console.log('Appearance: persistent light/dark/system themes, login, five-tab navigation and responsive headers passed.');
+}
+
 (async()=>{
   // The browser suite serves production files locally and intercepts every Supabase call.
   await new Promise(resolve=>startup.listen(0,'127.0.0.1',resolve));
@@ -208,12 +299,14 @@ async function testCollectionRoute(page, context, base) {
     let page = await context.newPage();
     page.setDefaultTimeout(18000);
     page.on('pageerror',error=>console.log('Page error',error.message));
+    if (!process.env.VANDICASH_NOTICE_ONLY) {
     await login(page,base,'lender@example.test');
     await page.waitForURL('**/admin');
-    await page.getByText('Información sincronizada correctamente',{exact:true}).waitFor();
+    await page.locator('app-admin app-connectivity-indicator [data-state=online]').waitFor();
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller,undefined,{timeout:25000});
     console.log('Production app cached and lender signed in.');
 
+    await testAppearance(page,base);
     await testCollectionRoute(page,context,base);
 
     await page.goto(base+'/admin?view=clients');
@@ -253,11 +346,11 @@ async function testCollectionRoute(page, context, base) {
     await page.getByText(/Supabase no responde/).waitFor();
     unavailable=false;
     await page.getByRole('button',{name:'Actualizar información'}).click();
-    await page.getByText('Información sincronizada correctamente',{exact:true}).waitFor();
+    await page.locator('app-admin app-connectivity-indicator [data-state=online]').waitFor();
     console.log('Supabase outage distinguished from loss of Wi-Fi.');
 
     await context.setOffline(true);
-    await page.getByText(/Estás sin conexión/).waitFor();
+    await page.locator('app-admin app-connectivity-indicator [data-state=offline]').waitFor();
     await page.goto(base+'/admin?view=loan&loan='+loan);
     await page.getByText(/Calendario de cuotas/).waitFor();
     await pay(page,2,10);
@@ -277,7 +370,7 @@ async function testCollectionRoute(page, context, base) {
     await page.getByRole('heading',{name:'Registro de Registro de ensayo'}).waitFor();
     console.log('Read cached loan and persisted two queued payments and a registration.');
     await context.setOffline(false);
-    await page.getByText(/Supabase no responde|No se pudo completar la sincronización/).first().waitFor();
+    await page.locator('app-admin app-connectivity-indicator [data-state=error]').waitFor();
     await page.getByRole('heading',{name:'Sincronización',exact:true}).waitFor();
     await page.waitForFunction(()=>document.querySelector('app-admin')?.innerText.includes('Tienes 0 operaciones pendientes'),undefined,{timeout:30000});
     assert.equal(portfolio.payments.length,2);
@@ -316,20 +409,88 @@ async function testCollectionRoute(page, context, base) {
     await page.getByText(/Revisada\. Puedes preparar/).waitFor();
     console.log('Concurrent balance change stops the conflicting payment without creating it.');
 
-    const clientContext=await browser.newContext();
+    } else {
+      notices=[1,2].map(index=>({id:'notice-'+index,title:'Pago registrado',body:'Pago confirmado',created_at:new Date().toISOString(),read_at:null}));
+    }
+    const clientContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     await clientContext.route('https://*.supabase.co/**',intercept);
     const clientPage=await clientContext.newPage();
     await login(clientPage,base,'client@example.test');
     await clientPage.waitForURL('**/prestamo');
     await clientPage.getByRole('heading',{name:'Mis préstamos',exact:true}).waitFor();
+    await clientPage.goto(base+'/perfil');
+    await clientPage.getByRole('combobox',{name:'Apariencia',exact:true}).selectOption('dark');
+    await clientPage.reload();
+    await clientPage.waitForFunction(()=>document.documentElement.dataset.theme === 'dark');
     await clientPage.goto(base+'/avisos');
-    await clientPage.getByText('Pago registrado',{exact:true}).first().waitFor();
-    console.log('Client route and payment notices reflect the synchronized operations.');
+    await clientPage.getByText('2 avisos nuevos',{exact:true}).waitFor();
+    refuseNextNoticeRead = true;
+    await clientPage.getByRole('heading',{name:'Pago registrado',exact:true}).first().click();
+    const detail = clientPage.locator('ion-modal');
+    await detail.getByRole('heading',{name:'Pago registrado',exact:true}).waitFor();
+    await detail.getByText('Pago confirmado',{exact:true}).waitFor();
+    assert.ok(await detail.locator('time').getAttribute('datetime'));
+    const readAlert = detail.getByRole('alert');
+    await readAlert.waitFor();
+    assert.match(await readAlert.textContent(),/No se pudo confirmar la lectura/);
+    await detail.getByText('Nuevo',{exact:true}).waitFor();
+    assert.ok(notices.every(notice => !notice.read_at));
+    await detail.getByRole('button',{name:'Reintentar',exact:true}).click();
+    await detail.getByText('Leído',{exact:true}).waitFor();
+    await detail.getByRole('button',{name:'Cerrar',exact:true}).click();
+    await clientPage.getByText('1 aviso nuevo',{exact:true}).waitFor({timeout:45000});
+
+    const unread = clientPage.locator('ion-item-sliding').filter({has:clientPage.getByText('Nuevo',{exact:true})});
+    await unread.evaluate(el=>el.scrollIntoView({block:"center"}));
+    await clientPage.waitForTimeout(300);
+    const noticeBounds = await unread.boundingBox();
+    const noticeX = Math.round(noticeBounds.x + noticeBounds.width * .85);
+    const noticeY = Math.round(noticeBounds.y + noticeBounds.height / 2);
+    await touch(clientPage,Array.from({length:22},(_,i)=>[[noticeX-i*14,noticeY]]),25);
+
+    await clientPage.getByText('Sin avisos nuevos',{exact:true}).waitFor();
+    assert.equal(await clientPage.locator('ion-item-sliding').count(),2);
+    assert.ok(notices.every(notice => notice.read_at));
+
+    await clientPage.reload();
+    await clientPage.getByText('Sin avisos nuevos',{exact:true}).waitFor();
+    const newNotice = {id:'10000000-0000-0000-0000-000000000002',title:'Nuevo aviso de cuota',body:'Revisa la fecha de tu próxima cuota.',created_at:new Date().toISOString(),read_at:null};
+    await clientContext.setOffline(true);
+    notices.push(newNotice);
+    await clientContext.setOffline(false);
+    await clientPage.getByText('1 aviso nuevo',{exact:true}).waitFor();
+    await clientPage.getByRole('button',{name:'Nuevos',exact:true}).click();
+    await clientPage.getByRole('heading',{name:newNotice.title,exact:true}).waitFor();
+    await clientPage.waitForFunction(()=>document.querySelectorAll('app-avisos ion-item-sliding').length===1);
+    assert.equal(await clientPage.locator('ion-item-sliding').count(),1);
+    await clientPage.getByRole('button',{name:'Marcar todas como leídas',exact:true}).click();
+    await clientPage.getByText('Sin avisos nuevos',{exact:true}).waitFor();
+    assert.equal(await clientPage.locator('app-client-navigation ion-badge').count(),0);
+    await clientPage.getByRole('button',{name:'Todos',exact:true}).click();
+    const archivedRow=clientPage.locator('ion-item-sliding').filter({has:clientPage.getByRole('heading',{name:newNotice.title,exact:true})});
+    await archivedRow.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await clientPage.waitForTimeout(300);
+    const archiveRect=await archivedRow.boundingBox();
+    await touch(clientPage,Array.from({length:10},(_,i)=>[[Math.round(archiveRect.x+20+i*10),Math.round(archiveRect.y+archiveRect.height/2)]]),25);
+    await archivedRow.getByText('Eliminar',{exact:true}).click();
+    await clientPage.getByRole('button',{name:'Cancelar',exact:true}).click();
+    await clientPage.locator('ion-alert').waitFor({state:'detached'});
+    assert.ok(!newNotice.deleted_at);
+    await archivedRow.getByText('Eliminar',{exact:true}).click();
+    await clientPage.locator('ion-alert').getByRole('button',{name:'Eliminar',exact:true}).click();
+    await archivedRow.waitFor({state:'detached'});
+    assert.ok(newNotice.deleted_at);
+    await clientContext.setOffline(true);
+    await clientPage.reload();
+    await clientPage.getByText('Sin avisos nuevos',{exact:true}).waitFor();
+    assert.equal(await clientPage.locator('ion-item-sliding').count(),2);
+    await clientContext.setOffline(false);
+    console.log('Client notices: both swipe directions, confirmation/cancel, details, read-all, badge and offline restart passed.');
     await clientPage.goto(base+'/simulador');
     await clientPage.getByRole('heading',{name:'Solicitar este plan'}).waitFor();
     await clientPage.waitForFunction(()=>!!navigator.serviceWorker.controller);
     await clientContext.setOffline(true);
-    await clientPage.getByText(/Estás sin conexión/).waitFor();
+    await clientPage.locator('app-connectivity-indicator [data-state=offline]').first().waitFor();
     await clientPage.getByRole('button',{name:'Guardar simulación',exact:true}).click();
     await clientPage.getByText(/Pendientes 1 · Sincronizadas 0/).waitFor();
     await clientPage.locator('ion-select').filter({hasText:''}).last().evaluate((select,id)=>{
@@ -346,6 +507,15 @@ async function testCollectionRoute(page, context, base) {
     await restored.getByText(/Pendientes 0 · Sincronizadas 2/).waitFor();
     assert.deepEqual([...clientItems.values()].map(item=>item.p_kind),['simulation','request']);
     console.log('The simulation and deliberate request survived an offline restart and synchronized in order.');
+  } catch(error) {
+    if(browser)for(const context of browser.contexts())for(const page of context.pages()) {
+      console.error('Browser failure at',page.url());
+      await mkdir('tmp/pruebas',{recursive:true});
+      await page.screenshot({path:'tmp/pruebas/fallo-avisos.png',fullPage:true}).catch(()=>{});
+      console.error(await page.locator('ion-item-sliding').evaluateAll(async rows=>Promise.all(rows.map(async row=>({id:row.textContent,amount:await row.getOpenAmount(),rect:row.getBoundingClientRect().toJSON()})))));
+      console.error((await page.locator('app-admin, app-avisos').innerText().catch(()=>'' )).slice(-5000));
+    }
+    throw error;
   } finally {
     await browser?.close();
     startup.close();

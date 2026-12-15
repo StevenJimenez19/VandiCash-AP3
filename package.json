@@ -12,7 +12,8 @@
     "lint": "ng lint",
     "configure": "node scripts/configure-supabase.mjs",
     "test:db": "node scripts/test-database.mjs",
-    "test:offline": "node scripts/test-offline-browser.cjs"
+    "test:offline": "node scripts/test-offline-browser.cjs",
+    "android:build": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-android.ps1"
   },
   "private": true,
   "dependencies": {

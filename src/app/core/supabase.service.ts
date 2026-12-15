@@ -1,10 +1,40 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({providedIn:'root'})
 export class SupabaseService {
  private instance?: SupabaseClient;
+ readonly communication$ = new BehaviorSubject<'unknown' | 'online' | 'unavailable'>('unknown');
+ readonly lastContact$ = new BehaviorSubject<number | null>(null);
+ private connectionRun = 0;
+ private dataUnavailable = false;
+ private checking?: Promise<void>;
+ resetCommunication(): void { ++this.connectionRun; this.dataUnavailable=false; this.checking=undefined; this.communication$.next('unknown'); }
+ private readonly monitoredFetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+  const run = this.connectionRun;
+  try {
+   const response = await fetchWithTimeout(input, init);
+   if(run === this.connectionRun) {
+    const failed=response.status >= 500 || response.status === 429;
+    const url=input instanceof Request ? input.url : String(input);
+    if(url.includes('/rest/v1/'))this.dataUnavailable=failed;
+    // Un healthcheck de Auth no prueba que la API de datos se haya recuperado.
+    this.communication$.next(failed || this.dataUnavailable ? 'unavailable' : 'online');
+    if(response.status < 500 && response.status !== 429)this.lastContact$.next(Date.now());
+   }
+   return response;
+  } catch(error) { if(run === this.connectionRun)this.communication$.next('unavailable'); throw error; }
+ };
+ checkConnection(): Promise<void> {
+  if(!this.configured)return Promise.resolve();
+  if(this.checking)return this.checking;
+  const task=this.monitoredFetch(`${environment.supabaseUrl}/auth/v1/health`, {
+   headers: { apikey: environment.supabaseAnonKey }, cache:'no-store',
+  }).then(()=>undefined).catch(()=>undefined).finally(()=>{if(this.checking===task)this.checking=undefined;});
+  return this.checking=task;
+ }
  get configured(): boolean { return !!environment.supabaseUrl && !!environment.supabaseAnonKey; }
  get sessionKey(): string { return `sb-${new URL(environment.supabaseUrl).hostname.split('.')[0]}-auth-token`; }
  get logoutKey(): string { return `${this.sessionKey}:locked`; }
@@ -21,7 +51,7 @@ export class SupabaseService {
   if (!this.configured) throw new Error('Configura SUPABASE_URL y SUPABASE_ANON_KEY. Consulta el informe de VandiCash en el repositorio.');
   return this.instance ??= createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
    auth: { storageKey: this.sessionKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-   global: { fetch: fetchWithTimeout },
+   global: { fetch: this.monitoredFetch },
   });
  }
  async registerClient(email:string,password:string,name:string):Promise<string> {

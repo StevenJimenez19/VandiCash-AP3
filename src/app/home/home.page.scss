@@ -3,53 +3,39 @@
   background: transparent;
 }
 
-.network-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: #e8f1df;
-  color: #17352f;
-  font-weight: 600;
-
-  &.offline { background: #fff0dc; color: #67400b; }
-}
-
-.offline-message { color: #67400b; margin: 8px 4px; }
 .bluetooth-share {
   margin-top: 24px;
   padding: 16px;
-  border: 1px solid #dce5df;
+  border: 1px solid var(--vc-line);
   border-radius: 16px;
-  background: #fff;
-  color: #29433d;
+  background: var(--vc-surface);
+  color: var(--vc-text);
 
-  h2 { margin: 0 0 6px; font-size: 1.1rem; color: #17352f; }
+  h2 { margin: 0 0 6px; font-size: 1.1rem; color: var(--vc-text); }
   p { margin: 8px 0 12px; line-height: 1.45; }
   ion-button { margin: 10px 0 0; }
 }
 .bluetooth-instructions { font-size: 0.85rem; }
 .bluetooth-device { --background: transparent; margin-top: 10px; }
-.bluetooth-status { padding: 10px; border-radius: 10px; background: #e8f1df; }
+.bluetooth-status { padding: 10px; border-radius: 10px; background: var(--vc-soft); }
 .received-simulation {
   margin-top: 14px;
   padding: 12px;
   border-radius: 12px;
-  background: #f1f6ed;
+  background: var(--vc-soft);
   h3 { margin: 0; font-size: 1rem; }
   p { margin-bottom: 6px; }
-  small { display: block; margin-top: 8px; color: #71817b; }
+  small { display: block; margin-top: 8px; color: var(--vc-muted); }
 }
 .offline-records {
   margin-top: 20px;
   padding: 14px;
-  border: 1px solid #dce5df;
+  border: 1px solid var(--vc-line);
   border-radius: 16px;
-  color: #29433d;
+  color: var(--vc-text);
   h2 { margin: 0 0 8px; font-size: 1rem; }
   p { margin: 6px 0; }
-  small { color: #71817b; }
+  small { color: var(--vc-muted); }
 }
 
 .simulator-list ion-item {
@@ -62,22 +48,22 @@
 .field-label {
   display: block;
   margin-bottom: 12px;
-  color: #71817b;
+  color: var(--vc-muted);
   font-size: 0.72rem;
   font-weight: 600;
 }
 
 .amount {
   display: block;
-  color: #17352f;
+  color: var(--vc-text);
   font-size: clamp(2rem, 10vw, 2.55rem);
   letter-spacing: -1px;
 }
 
 ion-range {
-  --bar-background: #dfe7df;
-  --bar-background-active: #17785d;
-  --knob-background: #17785d;
+  --bar-background: var(--vc-line);
+  --bar-background-active: var(--vc-accent);
+  --knob-background: var(--vc-accent);
   --knob-size: 20px;
   padding-inline: 0;
 }
@@ -85,7 +71,7 @@ ion-range {
 .range-labels {
   display: flex;
   justify-content: space-between;
-  color: #82908b;
+  color: var(--vc-muted);
   font-size: 0.7rem;
 }
 
@@ -100,10 +86,10 @@ ion-range {
   }
 
   ion-button {
-    --border-color: #dce5df;
-    --color: #29433d;
-    --background: #fff;
-    --background-activated: #17785d;
+    --border-color: var(--vc-line);
+    --color: var(--vc-text);
+    --background: var(--vc-surface);
+    --background-activated: var(--vc-accent);
     margin: 0;
     min-width: 0;
     width: 100%;
@@ -112,20 +98,20 @@ ion-range {
   }
 
   ion-button[fill='solid'] {
-    --background: #17785d;
-    --color: #fff;
+    --background: var(--vc-accent);
+    --color: var(--vc-surface);
   }
 }
 
 .estimate-card {
-  --background: #e8f1df;
+  --background: var(--vc-soft);
   margin: 6px 0 24px;
   border-radius: 22px;
   box-shadow: none;
 
   ion-card-title {
     margin-top: 6px;
-    color: #17352f;
+    color: var(--vc-text);
     font-size: 2rem;
   }
 }
@@ -136,7 +122,7 @@ ion-range {
 
 .academic-note {
   margin: 8px 4px 0;
-  color: #87928e;
+  color: var(--vc-muted);
   font-size: 0.7rem;
 }
 

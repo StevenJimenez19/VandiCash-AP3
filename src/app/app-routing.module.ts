@@ -10,6 +10,7 @@ const routes: Routes = [
   },
   {
     path: 'perfil',
+    data: { cachedSimulator: true },
     canActivate: [authGuard],
     loadChildren: () => import('./perfil/perfil.module').then(m => m.PerfilPageModule)
   },
@@ -21,11 +22,13 @@ const routes: Routes = [
   },
   {
     path: 'avisos',
+    data: { cachedSimulator: true },
     canActivate: [authGuard],
     loadChildren: () => import('./avisos/avisos.module').then(m => m.AvisosPageModule)
   },
   {
     path: 'prestamo',
+    data: { cachedSimulator: true },
     canActivate: [authGuard],
     loadComponent: () => import('./management/management.page').then(m => m.ManagementPage)
   },

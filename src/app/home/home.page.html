@@ -4,7 +4,7 @@
       <ion-menu-button menu="principal" aria-label="Abrir menú"></ion-menu-button>
       <span class="toolbar-brand"><span class="brand-vandi">vandi</span><span class="brand-cash">cash</span></span>
     </ion-buttons>
-  </ion-toolbar>
+  <app-connectivity-indicator slot="end"></app-connectivity-indicator></ion-toolbar>
 </ion-header>
 
 <ion-content>
@@ -18,13 +18,6 @@
   </ion-refresher>
 
   <main class="page-shell">
-    <div class="network-banner" [class.offline]="(connected$ | async) === false" role="status" aria-live="polite">
-      <ion-icon [name]="(connected$ | async) === false ? 'cloud-offline-outline' : 'wifi-outline'" aria-hidden="true"></ion-icon>
-      <span>{{ (connected$ | async) === null ? 'Comprobando conexión' : (connected$ | async) ? 'En línea' : 'Sin conexión' }}</span>
-      <small *ngIf="(connected$ | async) && (connectionType$ | async) === 'wifi'">· WiFi</small>
-      <small *ngIf="(connected$ | async) && (connectionType$ | async) === 'cellular'">· Datos móviles</small>
-    </div>
-    <p class="offline-message" *ngIf="(connected$ | async) === false">Estás sin conexión, tus datos se guardarán localmente.</p>
     <section class="page-heading">
       <p class="eyebrow">SIMULADOR</p>
       <h1>Hagamos números</h1>
@@ -153,16 +146,4 @@
   </ion-fab>
 </ion-content>
 
-<ion-footer class="ion-no-border">
-  <ion-tab-bar>
-    <ion-tab-button routerLink="/simulador" selected="true">
-      <ion-icon name="calculator-outline"></ion-icon><ion-label>Simulador</ion-label>
-    </ion-tab-button>
-    <ion-tab-button routerLink="/prestamo">
-      <ion-icon name="document-text-outline"></ion-icon><ion-label>Préstamo</ion-label>
-    </ion-tab-button>
-    <ion-tab-button routerLink="/avisos">
-      <ion-icon name="notifications-outline"></ion-icon><ion-label>Avisos</ion-label>
-    </ion-tab-button>
-  </ion-tab-bar>
-</ion-footer>
+<app-client-navigation></app-client-navigation>

@@ -14,6 +14,7 @@ try {
  await db.exec(readFileSync('supabase/migrations/202612140003_lender_offline.sql','utf8'));
  await db.exec(readFileSync('supabase/migrations/202612140004_client_sync.sql','utf8'));
  await db.exec(readFileSync('supabase/migrations/202612140005_collection_locations.sql','utf8'));
+ await db.exec(readFileSync('supabase/migrations/202612150001_notification_archive.sql','utf8'));
  for(const [name,id] of Object.entries(ids))await sql('insert into auth.users values($1,$2,$3)',[id,JSON.stringify({full_name:name,role:'lender'}),`${name}@example.com`]);
  eq((await sql('select role from profiles where id=$1',[ids.c])).rows[0].role,'client');
  await sql("update profiles set role='lender' where id in ($1,$2)",[ids.l,ids.l2]);
@@ -157,5 +158,15 @@ try {
  await as(ids.l);
  await sql('select manage_client($1,true)',[ids.c]);
  eq((await sql('select id from collection_locations')).rows.length,0);
+ await as(ids.c);
+ const notice=(await sql('select id,event_key from notifications limit 1')).rows[0];
+ await sql('update notifications set deleted_at=now() where id=$1',[notice.id]);
+ eq((await sql('select deleted_at is not null as archived from notifications where id=$1',[notice.id])).rows[0].archived,true);
+ await sql('select refresh_due_notifications()');
+ eq((await sql('select count(*)::int as total from notifications where event_key=$1',[notice.event_key])).rows[0].total,1);
+ await as(ids.other);
+ eq((await sql('update notifications set deleted_at=null where id=$1 returning id',[notice.id])).rows.length,0);
+ await as(ids.c);
+ await denied('update notifications set title=$1 where id=$2',['Alterado',notice.id]);
  console.log(`PASS: ${checks} verificaciones PostgreSQL (RLS, cuotas, pagos, avisos, operaciones offline y puntos autorizados).`);
 }finally{await db.close();}

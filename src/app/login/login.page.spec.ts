@@ -5,6 +5,8 @@ import { AuthService } from '../core/auth.service';
 import { LenderWorkspaceService } from '../core/lender-workspace.service';
 import { LoginPage } from './login.page';
 import { LoginPageModule } from './login.module';
+import { BehaviorSubject } from 'rxjs';
+import { ConnectivityService, connectionView } from '../core/connectivity.service';
 
 describe('Inicio de sesión', () => {
   it('muestra el error y habilita Entrar cuando Supabase rechaza la contraseña', async () => {
@@ -13,6 +15,7 @@ describe('Inicio de sesión', () => {
     await TestBed.configureTestingModule({
       imports: [LoginPageModule, RouterModule.forRoot([])],
       providers: [
+        { provide: ConnectivityService, useValue: { view$: new BehaviorSubject(connectionView(null, 'unknown', false, '', 0)) } },
         { provide: AuthService, useValue: { login } },
         { provide: LenderWorkspaceService, useValue: {} },
       ],

@@ -15,6 +15,7 @@ export function locationError(error: unknown): string {
   if (code === 3 || code === 'OS-PLUG-GLOC-0010') {
     return 'Se agotó el tiempo para obtener la ubicación. Vuelve a intentar donde haya mejor señal.';
   }
+  if (code === 2) return 'Ubicación no disponible. Activa el GPS y vuelve a intentar en un lugar con mejor señal.';
   return error instanceof Error ? error.message : 'Ubicación no disponible. Comprueba la señal y vuelve a intentar.';
 }
 

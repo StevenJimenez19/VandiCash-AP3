@@ -5,7 +5,7 @@ export interface Loan { id: string; client_id: string; lender_id: string; princi
 export interface Installment { id: string; loan_id: string; number: number; due_date: string; principal: number; interest: number; paid_principal: number; paid_interest: number }
 export interface Payment { id: string; loan_id: string; amount: number; method: string; reference: string; paid_at: string; recorded_by: string; idempotency_key?: string }
 export interface Allocation { payment_id: string; installment_id: string; principal: number; interest: number }
-export interface Notice { id: string; title: string; body: string; created_at: string; read_at: string | null }
+export interface Notice { id: string; title: string; body: string; created_at: string; read_at: string | null; event_key?: string; deleted_at?: string | null }
 export function balance(i: Installment): number { return Math.round((Number(i.principal)+Number(i.interest)-Number(i.paid_principal)-Number(i.paid_interest))*100)/100; }
 export function todayDO(): string { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santo_Domingo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
 export function dayOffset(date: string, days: number): string { const d=new Date(date+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }

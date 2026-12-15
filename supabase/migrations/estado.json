@@ -1,0 +1,72 @@
+﻿{
+    "checked_utc":  "2026-12-15T17:54:34.2069788Z",
+    "verification":  "CLI migration list y consulta de catálogo con --read-only",
+    "migrations":  [
+                       {
+                           "version":  "202612140001",
+                           "file":  "202612140001_lending.sql",
+                           "purpose":  "Núcleo de préstamos y seguridad",
+                           "sha256":  "0AD7E694036471558FCC17C4921AD2D025C8559905C5A7911AAD3EA73B6A92C4",
+                           "remote_history":  true,
+                           "status":  "aplicada_registrada",
+                           "preserve_for_rebuild":  true
+                       },
+                       {
+                           "version":  "202612140002",
+                           "file":  "202612140002_admin_workspace.sql",
+                           "purpose":  "Entorno administrativo",
+                           "sha256":  "015D4E64228DC47AFFF2F338F466261638F8A984C3289CBDE5A9C99DD091CFAB",
+                           "remote_history":  true,
+                           "status":  "aplicada_registrada",
+                           "preserve_for_rebuild":  true
+                       },
+                       {
+                           "version":  "202612140003",
+                           "file":  "202612140003_lender_offline.sql",
+                           "purpose":  "Cola offline del prestamista",
+                           "sha256":  "9590DB76CC2D3CBCD1559036F3C37041F513B4DDFD51C15535F5F495BE59193D",
+                           "remote_history":  true,
+                           "status":  "aplicada_registrada",
+                           "preserve_for_rebuild":  true
+                       },
+                       {
+                           "version":  "202612140004",
+                           "file":  "202612140004_client_sync.sql",
+                           "purpose":  "Sincronización del cliente",
+                           "sha256":  "395814569619A8BE14D05A8C0612F03FD86AE61014B6B0ABE5D30624518EE92C",
+                           "remote_history":  true,
+                           "status":  "aplicada_registrada",
+                           "preserve_for_rebuild":  true
+                       },
+                       {
+                           "version":  "202612140005",
+                           "file":  "202612140005_collection_locations.sql",
+                           "purpose":  "Puntos de cobro autorizados",
+                           "sha256":  "C098C90399CA172AD6436698D53515AC4F889E17A59B9C6B9B03F8CB5A7FD467",
+                           "remote_history":  true,
+                           "status":  "aplicada_registrada",
+                           "preserve_for_rebuild":  true
+                       },
+                       {
+                           "version":  "202612150001",
+                           "file":  "202612150001_notification_archive.sql",
+                           "purpose":  "Archivo de notificaciones",
+                           "sha256":  "1C2ED454A79E7C9C33B6CEC63D2F867B8D54E3BA63CC1F747F84F7AFF2049A6B",
+                           "remote_history":  false,
+                           "status":  "aplicada_manualmente_sin_registro",
+                           "preserve_for_rebuild":  true
+                       }
+                   ],
+    "schema_pending_identified":  [
+
+                                  ],
+    "history_pending":  [
+                            "202612150001"
+                        ],
+    "archive_verified":  {
+                             "rls_enabled":  true,
+                             "deleted_at_type":  "timestamp with time zone",
+                             "authenticated_can_update":  true
+                         },
+    "database_changes_performed":  false
+}
