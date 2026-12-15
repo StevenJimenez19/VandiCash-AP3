@@ -18,7 +18,7 @@ Desde **Mi perfil**, cada cliente puede autorizar o retirar un punto de cobro. L
 
 Se probó el mapa en Brave y la recuperación de la conexión en el emulador Android. Queda pendiente comprobar las lecturas de GPS y del acelerómetro en un teléfono físico.
 
-La [Entrega Unidad 6](entrega/Entrega%20Unidad%206/Entrega%20Unidad%206.zip) incluye el código fuente, la APK, las migraciones y cuatro capturas. La [guía en PDF](output/pdf/Unidad-VI-VandiCash.pdf) explica cómo ejecutar las pruebas y contiene el guion del video.
+[Descargar Entrega Unidad 6 (ZIP)](https://github.com/StevenJimenez19/VandiCash-AP3/raw/refs/heads/Admin-prueba/entrega/Entrega%20Unidad%206/Entrega%20Unidad%206.zip). Incluye el código fuente, la APK, las migraciones y cuatro capturas. La [guía en PDF](output/pdf/Unidad-VI-VandiCash.pdf) explica cómo ejecutar las pruebas y contiene el guion del video.
 
 ## Historial académico: AP4 Conectividad y Modo Offline
 
