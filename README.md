@@ -2,11 +2,11 @@
 
 La implementación actual añade autenticación por roles, clientes, solicitudes, préstamos, cuotas, pagos atómicos, cobros, comprobantes, avisos y reportes. Requiere configurar un proyecto Supabase; no utiliza credenciales de demostración para acceder.
 
-Consulta [configuración, migración, primer administrador y pruebas](docs/SUPABASE.md). Copia `.env.example` a `.env`, completa la URL y clave pública y ejecuta `npm run configure` antes de iniciar la app. El simulador, Bluetooth y las simulaciones offline se conservan.
+Consulta el [informe de VandiCash](output/pdf/Informe-VandiCash.pdf) para revisar la configuración, las migraciones y las pruebas. Para configurar otro proyecto, crea un archivo local `.env` con `SUPABASE_URL` y `SUPABASE_ANON_KEY` y ejecuta `npm run configure`.
 
-El nuevo entorno del prestamista sigue el recorrido administrativo del prototipo de Figma: Inicio, Cartera, Ruta y Perfil. Consulta [diseño, migración y resultados del panel administrativo](docs/ADMIN-FIGMA.md).
+El entorno del prestamista sigue el recorrido administrativo del prototipo de Figma con Inicio, Cartera, Ruta y Perfil.
 
-El panel conserva la cartera y los cambios pendientes sin conexión. Consulta [el modo sin conexión del prestamista y sus pruebas](docs/OFFLINE-PRESTAMISTA.md).
+El panel conserva la cartera y los cambios pendientes sin conexión. El archivo [202612140004_client_sync.sql](supabase/migrations/202612140004_client_sync.sql) habilita la sincronización de simulaciones y solicitudes del cliente en Supabase.
 
 ## Historial académico: AP4 Conectividad y Modo Offline
 

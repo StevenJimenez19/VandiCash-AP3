@@ -18,7 +18,7 @@ export class SupabaseService {
   return undefined;
  }
  get client(): SupabaseClient {
-  if (!this.configured) throw new Error('Configura SUPABASE_URL y SUPABASE_ANON_KEY. Consulta docs/SUPABASE.md.');
+  if (!this.configured) throw new Error('Configura SUPABASE_URL y SUPABASE_ANON_KEY. Consulta el informe de VandiCash en el repositorio.');
   return this.instance ??= createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
    auth: { storageKey: this.sessionKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
    global: { fetch: fetchWithTimeout },
