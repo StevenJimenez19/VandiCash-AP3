@@ -8,6 +8,8 @@ El entorno del prestamista sigue el recorrido administrativo del prototipo de Fi
 
 El panel conserva la cartera y los cambios pendientes sin conexión. El archivo [202612140004_client_sync.sql](supabase/migrations/202612140004_client_sync.sql) habilita la sincronización de simulaciones y solicitudes del cliente en Supabase.
 
+En Ruta, el prestamista puede consultar el mapa, obtener su ubicación, revisar zonas de cobro y activar el sensor de movimiento. El cliente autoriza sus puntos desde Mi perfil. Consulta la [guía de la Unidad VI](output/pdf/Unidad-VI-VandiCash.pdf) y la [migración de puntos autorizados](supabase/migrations/202612140005_collection_locations.sql).
+
 ## Historial académico: AP4 Conectividad y Modo Offline
 
 Proyecto universitario del equipo **En busca de JSON** para Programación de Dispositivos Móviles.

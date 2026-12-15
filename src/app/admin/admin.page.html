@@ -92,6 +92,8 @@
 
    <section *ngSwitchCase="'collections'" class="content-pane">
     <div class="heading"><h1>Tu ruta de cobros</h1><p>Quién, cuánto y cuándo cobrar.</p></div><div class="chips"><button *ngFor="let category of [['today','Hoy'],['tomorrow','Mañana'],['7','Próximos 7 días'],['30','30 días'],['overdue','Atrasados'],['completed','Realizados']]" [class.selected]="collection===category[0]" (click)="collection=category[0]">{{ category[1] }}</button></div>
+    <app-collection-route *ngIf="routeVisible" [stops]="routeStops" [online]="(connections | async) === true"
+      [today]="today" [locationsError]="routeLocationsError" (details)="showCollectionLoan($event)"></app-collection-route>
     <div class="route-summary"><ion-icon name="map-outline"></ion-icon><div><b>{{ collections.length }} cuotas en esta ruta</b><p>Ordenadas por vencimiento · República Dominicana</p></div></div>
     <details class="filters"><summary>Filtrar por fecha, cliente y estado</summary><div class="form"><div class="two-cards"><label>Desde<input type="date" [(ngModel)]="from"></label><label>Hasta<input type="date" [(ngModel)]="to"></label></div><label>Cliente<select [(ngModel)]="clientFilter"><option value="">Todos</option><option *ngFor="let c of allClients" [value]="c.id">{{ c.full_name }}</option></select></label><label>Estado<select [(ngModel)]="statusFilter"><option value="">Todos</option><option>Pendiente</option><option>Parcial</option><option>Vencida</option><option>Pagada</option></select></label></div></details>
     <h2>{{ collection==='completed'?'Cobros realizados':'Próximos cobros' }}</h2>

@@ -10,6 +10,7 @@ import {
   RegistrationDraft, awaitingServer, projectedInstallments, selectedBalance,
 } from './lender-offline-store';
 import { Profile } from './models';
+import type { CollectionLocation } from './collection-location';
 
 const OFFLINE_ACCESS_MS = 24 * 60 * 60 * 1000;
 const RETRY_MS = 15_000;
@@ -214,7 +215,7 @@ export class LenderWorkspaceService {
       }
       if (this.currentActor() !== actor) return;
       const downloadedAt = Date.now();
-      const [data, settings, notices, audit, account, registrations] = await Promise.all([
+      const [data, settings, notices, audit, account, registrations, locations] = await Promise.all([
         this.lending.rpc<Awaited<ReturnType<LendingService['snapshot']>>>('lender_portfolio_snapshot').catch((error: unknown) => {
           if (details(error).code === 'PGRST202') return this.lending.snapshot();
           throw error;
@@ -225,6 +226,14 @@ export class LenderWorkspaceService {
           if (['PGRST205', '42P01'].includes(details(error).code ?? '')) return null;
           throw error;
         }),
+        this.lending.rows<CollectionLocation>('collection_locations')
+          .then(points => ({ points, error: '' }))
+          .catch((error: unknown) => ({
+            points: [] as CollectionLocation[],
+            error: ['PGRST205', '42P01'].includes(details(error).code ?? '')
+              ? 'Aplica la migración de puntos de cobro para consultar las ubicaciones autorizadas.'
+              : 'No se pudieron consultar los puntos autorizados en Supabase. Actualiza para reintentar.',
+          })),
       ]);
       if (account.error) throw account.error;
       if (this.currentActor() !== actor || account.data.user?.id !== actor) return;
@@ -232,6 +241,7 @@ export class LenderWorkspaceService {
         if ((state.snapshot?.downloadedAt ?? 0) > downloadedAt) return;
         state.snapshot = {
           data, profile, settings: settings.find(item => item.lender_id === actor), notices, audit,
+          collectionLocations: locations.points, collectionLocationsError: locations.error,
           registrations: registrations ?? [], email: account.data.user?.email ?? '',
           downloadedAt, queueSupported: registrations !== null,
         };

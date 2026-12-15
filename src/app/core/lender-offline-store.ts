@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { LenderSettings } from './admin-tools';
 import { LendingService } from './lending.service';
 import { Installment, Notice, Profile, balance } from './models';
+import type { CollectionLocation } from './collection-location';
 
 export interface RegistrationDraft { id: string; name: string; email: string }
 export interface AuditOperation { id: number; action: string; entity_id: string; created_at: string }
@@ -12,6 +13,8 @@ export interface LenderSnapshot {
   settings?: LenderSettings;
   notices: Notice[];
   audit?: AuditOperation[];
+  collectionLocations?: CollectionLocation[];
+  collectionLocationsError?: string;
   registrations: RegistrationDraft[];
   email: string;
   downloadedAt: number;

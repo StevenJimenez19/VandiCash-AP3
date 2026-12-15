@@ -25,6 +25,9 @@ let loseFirstResponse = true;
 let rpcAttempts = 0;
 const registrations = [];
 const clientItems = new Map();
+// Coordinates below are isolated browser fixtures and are never used by the shipped application.
+const routePoint = {id:'point-fixture',client_id:client,lender_id:lender,latitude:18.48,longitude:-69.93,
+  address:'Punto de ensayo',radius_m:100,updated_at:date};
 const startup = createServer(async (request,response)=>{
   const path = new URL(request.url,'http://localhost').pathname;
   const file = extname(path) ? path : '/index.html';
@@ -101,6 +104,7 @@ async function intercept(route) {
   if (table === 'loan_requests') return finish([]);
   if (table === 'notifications') return finish(notices);
   if (table === 'client_registration_drafts') return finish(registrations);
+  if (table === 'collection_locations') return finish([routePoint]);
   return finish(portfolio[table] ?? []);
 }
 
@@ -134,6 +138,62 @@ async function touch(page, frames, frameDelay = 0) {
   } finally { await cdp.detach(); }
 }
 
+async function testCollectionRoute(page, context, base) {
+  const testTile = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO5/B9sAAAAASUVORK5CYII=', 'base64');
+  await context.route('https://tile.openstreetmap.org/**', route=>route.fulfill({contentType:'image/png',body:testTile}));
+  await page.goto(base+'/admin?view=collections');
+  await page.getByRole('heading',{name:'Mapa de cobros'}).waitFor();
+  await page.locator('.leaflet-tile-loaded').first().waitFor();
+  const cdp = await context.newCDPSession(page);
+  try {
+    await cdp.send('Browser.setPermission',{permission:{name:'geolocation'},setting:'denied',origin:base});
+    await page.getByRole('button',{name:'Obtener mi ubicación'}).click();
+    await page.getByText(/Permiso de ubicación denegado/).waitFor();
+    await context.grantPermissions(['geolocation'],{origin:base});
+    await context.setGeolocation({latitude:18.48,longitude:-69.93,accuracy:10});
+    await page.getByRole('button',{name:'Obtener mi ubicación'}).click();
+    await page.getByText('18.480000',{exact:true}).waitFor();
+    await page.locator('.route-stop').filter({hasText:'Cliente de ensayo'}).click();
+    await page.getByText(/Te encuentras cerca del punto de cobro/).waitFor();
+    await page.getByRole('button',{name:'Iniciar rastreo'}).click();
+    await page.getByRole('button',{name:'Detener rastreo'}).waitFor();
+    await context.setGeolocation({latitude:18.49,longitude:-69.93,accuracy:10});
+    await page.getByText(/Has salido de la zona de cobro/).waitFor();
+    await page.getByRole('button',{name:'Detener rastreo'}).click();
+    await page.getByRole('button',{name:'Iniciar rastreo'}).waitFor();
+    await page.getByRole('button',{name:'Elegir referencia en el mapa'}).click();
+    await page.getByRole('button',{name:'Usar el centro del mapa'}).click();
+    await page.getByText('Referencia manual',{exact:true}).waitFor();
+    await page.evaluate(()=>{
+      // Only this isolated context grants permission for synthetic readings.
+      const EventType = window.DeviceMotionEvent ?? Event;
+      Object.defineProperty(window,'DeviceMotionEvent',{value:EventType,configurable:true});
+      Object.defineProperty(EventType,'requestPermission',{value:async()=> 'granted',configurable:true});
+    });
+    await page.getByRole('button',{name:'Activar sensor'}).click();
+    await page.evaluate(()=>{
+      const samples=setInterval(()=>{
+        const reading=new Event('devicemotion');
+        Object.defineProperty(reading,'acceleration',{value:{x:3,y:0,z:0}});
+        window.dispatchEvent(reading);
+      },100);
+      setTimeout(()=>clearInterval(samples),1250);
+    });
+    await page.getByText(/Sensor activo/).waitFor().catch(async error=>{
+      console.error('Motion state:', await page.locator('.route-motion').innerText());
+      throw error;
+    });
+    await page.getByRole('button',{name:'Desactivar sensor'}).click();
+    await page.getByText('Sensor desactivado.',{exact:true}).waitFor();
+    await context.setOffline(true);
+    await page.getByText(/Sin conexión para descargar el mapa/).waitFor();
+    await page.getByText(/Distancia en línea recta/).waitFor();
+    await context.setOffline(false);
+    await page.locator('.leaflet-tile-loaded').first().waitFor();
+    console.log('Route: permission denial, position, tracking, geofence transition, motion and offline/reconnection passed with isolated browser fixtures.');
+  } finally { await cdp.detach(); }
+}
+
 (async()=>{
   // The browser suite serves production files locally and intercepts every Supabase call.
   await new Promise(resolve=>startup.listen(0,'127.0.0.1',resolve));
@@ -153,6 +213,8 @@ async function touch(page, frames, frameDelay = 0) {
     await page.getByText('Información sincronizada correctamente',{exact:true}).waitFor();
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller,undefined,{timeout:25000});
     console.log('Production app cached and lender signed in.');
+
+    await testCollectionRoute(page,context,base);
 
     await page.goto(base+'/admin?view=clients');
     const clientButton = page.getByRole('button',{name:/Cliente de ensayo/});

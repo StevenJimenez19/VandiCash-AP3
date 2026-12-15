@@ -13,6 +13,8 @@ import { loanState, validMoney } from '../core/admin-tools';
 import { NetworkService } from '../network.service';
 import { LongPressDirective, PinchZoomDirective } from '../core/financial-gestures.directive';
 import { LenderWorkspaceService } from '../core/lender-workspace.service';
+import { CollectionRouteComponent } from './collection-route.component';
+import { CollectionStop, collectionStops } from '../core/collection-location';
 import { AuditOperation, LenderOperation, OperationKind, OperationPayload, RegistrationDraft, awaitingServer, projectedInstallments, selectedBalance } from '../core/lender-offline-store';
 
 type View='home'|'clients'|'client'|'register'|'loans'|'loan'|'loan-form'|'collections'|'collection'|'payment-form'|'history'|'receipt'|'notices'|'profile'|'personal'|'security'|'settings'|'reports'|'guide'|'sync';
@@ -21,7 +23,7 @@ const AUDIT_LABELS:Record<string,string>={
  manage_client:'Asociación de cliente',update_client_contact:'Contacto actualizado',
  grant_loan:'Préstamo otorgado',reject_request:'Solicitud rechazada',update_lender_settings:'Preferencias actualizadas',
 };
-@Component({selector:'app-admin',standalone:true,imports:[CommonModule,FormsModule,RouterModule,IonicModule,LongPressDirective,PinchZoomDirective],templateUrl:'./admin.page.html',styleUrls:['./admin.page.scss']})
+@Component({selector:'app-admin',standalone:true,imports:[CommonModule,FormsModule,RouterModule,IonicModule,LongPressDirective,PinchZoomDirective,CollectionRouteComponent],templateUrl:'./admin.page.html',styleUrls:['./admin.page.scss']})
 export class AdminPage extends ManagementPage implements OnDestroy {
  view:View='home';clientId='';loanId='';installmentId='';paymentId='';
  clientState='all';loanFilter='all';loanSearch='';historySearch='';noticeFilter='all';
@@ -35,6 +37,9 @@ export class AdminPage extends ManagementPage implements OnDestroy {
  syncStatus='idle';
  syncMessage='';
  projected:Installment[]=[];
+ routeStops:CollectionStop[]=[];
+ routeLocationsError='';
+ routeVisible=false;
  draftId='';
  private snapshotDate=0;
  readonly connections;private subscriptions=new Subscription();private media=window.matchMedia('(prefers-color-scheme: dark)');
@@ -65,6 +70,10 @@ export class AdminPage extends ManagementPage implements OnDestroy {
      if (this.snapshotDate !== snapshot.downloadedAt) {
       this.snapshotDate = snapshot.downloadedAt;
       this.data = snapshot.data;
+      this.routeStops = collectionStops(
+       snapshot.collectionLocations ?? [], this.data.profiles, this.data.loans, this.data.installments, this.today,
+      );
+      this.routeLocationsError = snapshot.collectionLocationsError ?? '';
       this.notices = [...snapshot.notices].sort((a,b)=>b.created_at.localeCompare(a.created_at));
       this.registrations = snapshot.registrations;
       this.audit = [...(snapshot.audit ?? [])].sort((a,b)=>b.created_at.localeCompare(a.created_at));
@@ -89,6 +98,8 @@ export class AdminPage extends ManagementPage implements OnDestroy {
      this.notices = [];
      this.registrations = [];
      this.audit = [];
+     this.routeStops = [];
+     this.routeLocationsError = '';
      this.receipt = undefined;
      this.data = {profiles:[],relationships:[],requests:[],loans:[],installments:[],payments:[],allocations:[]};
     }
@@ -100,10 +111,17 @@ export class AdminPage extends ManagementPage implements OnDestroy {
  }
  override ngOnDestroy():void {super.ngOnDestroy();this.subscriptions.unsubscribe();this.media.removeEventListener('change',this.mediaListener);}
  override async ionViewWillEnter():Promise<void> {
+  this.routeVisible = true;
   this.restorePayment();
   if (this.pendingPayment && this.payment.loan) await this.go('payment-form');
   await this.load();
  }
+ override ionViewWillLeave():void {
+  super.ionViewWillLeave();
+  this.routeVisible = false;
+  this.detector?.markForCheck();
+ }
+ showCollectionLoan(id:string):void {void this.go('loan',{loan:id});}
  override async load():Promise<void> {
   if (!this.workspace) return super.load();
   await this.workspace.synchronize();

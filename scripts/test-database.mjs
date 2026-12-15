@@ -13,6 +13,7 @@ try {
  await db.exec(readFileSync('supabase/migrations/202612140002_admin_workspace.sql','utf8'));
  await db.exec(readFileSync('supabase/migrations/202612140003_lender_offline.sql','utf8'));
  await db.exec(readFileSync('supabase/migrations/202612140004_client_sync.sql','utf8'));
+ await db.exec(readFileSync('supabase/migrations/202612140005_collection_locations.sql','utf8'));
  for(const [name,id] of Object.entries(ids))await sql('insert into auth.users values($1,$2,$3)',[id,JSON.stringify({full_name:name,role:'lender'}),`${name}@example.com`]);
  eq((await sql('select role from profiles where id=$1',[ids.c])).rows[0].role,'client');
  await sql("update profiles set role='lender' where id in ($1,$2)",[ids.l,ids.l2]);
@@ -133,5 +134,28 @@ try {
  await as(ids.l);
  eq((await sql('select count(*) n from loan_requests where id=$1',[offlineRequest[1]])).rows[0].n,1);
  eq((await sql('select count(*) n from loans where request_id=$1',[offlineRequest[1]])).rows[0].n,0);
- console.log(`PASS: ${checks} verificaciones PostgreSQL (RLS, cuotas, pagos, avisos, preferencias y operaciones offline).`);
+ const sharePoint = 'insert into collection_locations(client_id,lender_id,latitude,longitude,address,radius_m) values($1,$2,$3,$4,$5,$6) returning id';
+ await denied(sharePoint,[ids.c,ids.l,18,-69,'Fixture',100]);
+ await as(ids.c);
+ await denied(sharePoint,[ids.c,ids.l2,18,-69,'Fixture sin relación',100]);
+ await denied(sharePoint,[ids.c,ids.l,91,-69,'Latitud inválida',100]);
+ await denied(sharePoint,[ids.c,ids.l,18,-69,'Radio inválido',75]);
+ const point=(await sql(sharePoint,[ids.c,ids.l,18,-69,'Fixture autorizado',100])).rows[0].id;
+ eq((await sql('update collection_locations set radius_m=500 where id=$1 returning radius_m',[point])).rows[0].radius_m,500);
+ await as(ids.l);
+ eq((await sql('select id from collection_locations')).rows.map(row=>row.id),[point]);
+ eq((await sql("update collection_locations set address='Sin permiso' where id=$1 returning id",[point])).rows.length,0);
+ await as(ids.l2);
+ eq((await sql('select id from collection_locations')).rows.length,0);
+ await as(ids.other);
+ eq((await sql('select id from collection_locations')).rows.length,0);
+ await as(ids.l);
+ await sql('select manage_client($1,false)',[ids.c]);
+ eq((await sql('select id from collection_locations')).rows.length,0);
+ await as(ids.c);
+ eq((await sql('delete from collection_locations where id=$1 returning id',[point])).rows[0].id,point);
+ await as(ids.l);
+ await sql('select manage_client($1,true)',[ids.c]);
+ eq((await sql('select id from collection_locations')).rows.length,0);
+ console.log(`PASS: ${checks} verificaciones PostgreSQL (RLS, cuotas, pagos, avisos, operaciones offline y puntos autorizados).`);
 }finally{await db.close();}
