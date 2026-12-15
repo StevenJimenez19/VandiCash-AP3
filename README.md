@@ -4,6 +4,8 @@ La implementación actual añade autenticación por roles, clientes, solicitudes
 
 Consulta el [informe de VandiCash](output/pdf/Informe-VandiCash.pdf) para revisar la configuración, las migraciones y las pruebas. Para configurar otro proyecto, crea un archivo local `.env` con `SUPABASE_URL` y `SUPABASE_ANON_KEY` y ejecuta `npm run configure`.
 
+Las cinco [migraciones de Supabase](supabase/migrations/) están registradas en el proyecto VandiCash. Aplica los archivos en orden numérico al configurar un proyecto nuevo.
+
 El entorno del prestamista sigue el recorrido administrativo del prototipo de Figma con Inicio, Cartera, Ruta y Perfil.
 
 El panel conserva la cartera y los cambios pendientes sin conexión. El archivo [202612140004_client_sync.sql](supabase/migrations/202612140004_client_sync.sql) habilita la sincronización de simulaciones y solicitudes del cliente en Supabase.

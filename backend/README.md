@@ -2,7 +2,7 @@
 
 Worker: `https://vandicash-ap4-demo.stevenjimenez1909.workers.dev`
 
-Base D1: `vandicash_ap4_demo` (`cc0914d7-650c-4ed0-bfc3-73255d0b6147`). El código desplegado está en `worker.mjs` y la tabla en `schema.sql`. Solo se aceptan simulaciones de ejemplo (ID, monto, plazo, frecuencia y fecha). No hay nombres, contactos, cuentas, préstamos reales ni pagos. `POST /simulaciones` confirma con `{ok:true,id}` después de insertar. Un segundo envío del mismo ID responde como duplicado sin crear otra fila. `GET /health` comprueba que el Worker responde.
+Base D1: `vandicash_ap4_demo` (`cc0914d7-650c-4ed0-bfc3-73255d0b6147`). El código desplegado está en `worker.mjs` y el esquema está en la [entrega histórica de AP4](../entrega/Tarea_4/Equipo/AP4_EnBuscaDeJSON/modo_offline/schema.sql). Solo se aceptan simulaciones de ejemplo (ID, monto, plazo, frecuencia y fecha). No hay nombres, contactos, cuentas, préstamos reales ni pagos. `POST /simulaciones` confirma con `{ok:true,id}` después de insertar. Un segundo envío del mismo ID responde como duplicado sin crear otra fila. `GET /health` comprueba que el Worker responde.
 
 El endpoint es público para esta práctica. Valida el tamaño, origen del navegador y forma del dato, pero no implementa autenticación de usuario; no debe usarse para información financiera real. Para llevarlo a producción habría que añadir autenticación, límites de uso y políticas de retención de datos.
 
