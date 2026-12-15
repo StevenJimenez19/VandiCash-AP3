@@ -10,7 +10,15 @@ El entorno del prestamista sigue el recorrido administrativo del prototipo de Fi
 
 El panel conserva la cartera y los cambios pendientes sin conexión. El archivo [202612140004_client_sync.sql](supabase/migrations/202612140004_client_sync.sql) habilita la sincronización de simulaciones y solicitudes del cliente en Supabase.
 
-En Ruta, el prestamista puede consultar el mapa, obtener su ubicación, revisar zonas de cobro y activar el sensor de movimiento. El cliente autoriza sus puntos desde Mi perfil. Consulta la [guía de la Unidad VI](output/pdf/Unidad-VI-VandiCash.pdf) y la [migración de puntos autorizados](supabase/migrations/202612140005_collection_locations.sql).
+## Unidad 6 · Localización y sensores
+
+En **Ruta**, el prestamista puede ver su ubicación y precisión en un mapa de OpenStreetMap, iniciar o detener el rastreo y comprobar si está dentro de una zona de cobro con radio configurable. El acelerómetro muestra los tres ejes y distingue entre reposo y movimiento.
+
+Desde **Mi perfil**, cada cliente puede autorizar o retirar un punto de cobro. La [migración 005](supabase/migrations/202612140005_collection_locations.sql) restringe el acceso a los prestamistas asociados. Sin internet, Ruta mantiene disponibles los puntos ya descargados y las distancias calculadas con la ubicación disponible.
+
+Se probó el mapa en Brave y la recuperación de la conexión en el emulador Android. Queda pendiente comprobar las lecturas de GPS y del acelerómetro en un teléfono físico.
+
+La [Entrega Unidad 6](entrega/Entrega%20Unidad%206/Entrega%20Unidad%206.zip) incluye el código fuente, la APK, las migraciones y cuatro capturas. La [guía en PDF](output/pdf/Unidad-VI-VandiCash.pdf) explica cómo ejecutar las pruebas y contiene el guion del video.
 
 ## Historial académico: AP4 Conectividad y Modo Offline
 
