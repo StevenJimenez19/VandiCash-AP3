@@ -18,6 +18,7 @@
   </ion-refresher>
 
   <main class="page-shell">
+    <p role="alert" *ngIf="message">{{ message }}</p>
     <section class="page-heading">
       <p class="eyebrow">NOTIFICACIONES</p>
       <h1>Tus avisos</h1>
@@ -26,7 +27,7 @@
 
     <div class="gesture-hint">
       <ion-icon name="swap-horizontal-outline"></ion-icon>
-      Desliza un aviso hacia la izquierda para eliminarlo
+      Desliza un aviso hacia la izquierda para marcarlo como leído
     </div>
 
     <ng-container *ngFor="let grupo of ['Hoy', 'Anteriores']">
@@ -59,7 +60,7 @@
     <div *ngIf="avisos.length === 0" class="empty-state">
       <ion-icon name="notifications-off-outline"></ion-icon>
       <h2>No tienes avisos</h2>
-      <p>Desliza hacia abajo para restaurar la demostración.</p>
+      <p>No hay notificaciones sin leer. Desliza hacia abajo para actualizar.</p>
     </div>
   </main>
 </ion-content>

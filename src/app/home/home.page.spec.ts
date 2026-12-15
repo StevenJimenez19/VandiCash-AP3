@@ -4,19 +4,13 @@ import { IonicStorageModule } from '@ionic/storage-angular';
 
 import { HomePageModule } from './home.module';
 import { HomePage } from './home.page';
-import { BluetoothShare, type PairedDevice } from '../bluetooth-share';
+import { BLUETOOTH_SHARE, type PairedDevice } from '../bluetooth-share';
 
-vi.mock('@capacitor/core', async importOriginal => {
-  const actual = await importOriginal<typeof import('@capacitor/core')>();
-  return {
-    ...actual,
-    registerPlugin: (name: string) => name === 'BluetoothShare' ? {
+const BluetoothShare = {
       requestAccess: vi.fn(),
       pairedDevices: vi.fn(),
       stopListening: vi.fn(),
-    } : actual.registerPlugin(name),
-  };
-});
+    };
 
 describe('HomePage', () => {
   let component: HomePage;
@@ -24,7 +18,8 @@ describe('HomePage', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HomePageModule, IonicStorageModule.forRoot(), RouterModule.forRoot([])]
+      imports: [HomePageModule, IonicStorageModule.forRoot(), RouterModule.forRoot([])],
+      providers: [{provide: BLUETOOTH_SHARE, useValue: BluetoothShare}],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePage);

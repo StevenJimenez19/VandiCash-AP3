@@ -77,7 +77,7 @@
       Continuar con este plan
       <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
     </ion-button>
-    <ion-button expand="block" fill="outline" (click)="guardarSimulacion()">Guardar simulación de ejemplo</ion-button>
+    <ion-button expand="block" fill="outline" (click)="guardarSimulacion()">Guardar simulación</ion-button>
     <section class="bluetooth-share" aria-labelledby="bluetooth-title">
       <h2 id="bluetooth-title">Compartir entre teléfonos</h2>
       <p>Envía esta simulación académica a otro Android cercano por Bluetooth, sin internet.</p>
@@ -118,16 +118,24 @@
       </div>
     </section>
     <section class="offline-records" *ngIf="data$ | async as data">
-      <h2>Registros de ejemplo</h2>
-      <p>Pendientes: {{ data.pendientes.length }} · Confirmadas por servidor: {{ data.sincronizadas.length }}</p>
-      <p *ngIf="syncing$ | async" role="status">Procesando al reconectar…</p>
-      <p *ngIf="(syncError$ | async) as syncError" role="alert">Último intento: {{ syncError }}</p>
+      <h2>Estado de sincronización</h2>
+      <p>Pendientes {{ count(data.items, 'pending') }} · Sincronizadas {{ count(data.items, 'synced') }} · Con error {{ count(data.items, 'error') }}</p>
+      <p *ngIf="syncing$ | async" role="status">Sincronizando con Supabase…</p>
+      <p *ngIf="(syncError$ | async) as syncError" role="alert">{{ syncError }}</p>
       <p *ngIf="syncMessage" role="status" aria-live="polite">{{ syncMessage }}</p>
-      <p *ngIf="data.sincronizadas.length">Último registro confirmado: RD$ {{ data.sincronizadas[data.sincronizadas.length - 1].monto | number:'1.0-0' }}</p>
-      <small *ngIf="data.demostradas.length">{{ data.demostradas.length }} registros del ensayo local anterior; no se enviaron al servidor.</small>
-      <small>Servidor de demostración: no se procesan préstamos ni pagos reales.</small>
+      <p *ngIf="data.lastSync">Última sincronización {{ data.lastSync | date:'short' }}</p>
+      <ng-container *ngFor="let item of data.items">
+        <p *ngIf="item.status === 'error'">{{ item.lender ? 'Solicitud' : 'Simulación' }} · RD$ {{ item.monto | number:'1.0-2' }} · {{ item.error }}</p>
+      </ng-container>
+      <ion-button fill="outline" (click)="syncNow()" [disabled]="(syncing$ | async) || (connected$ | async) === false">Sincronizar ahora</ion-button>
+      <p *ngIf="legacyPending$ | async as legacy">Simulaciones anteriores conservadas en este dispositivo · {{ legacy }}</p>
     </section>
-    <p class="academic-note">Ejemplo académico. Montos y condiciones son ilustrativos.</p>
+    <section *ngIf="(data$ | async)?.profile?.role === 'client'">
+      <h2>Solicitar este plan</h2><p>Estimación con interés fijo del 10 % para todo el plazo. La última cuota ajusta los centavos. El prestamista confirma las condiciones al aprobar.</p>
+      <ion-select label="Prestamista asociado" [(ngModel)]="lenderId"><ion-select-option *ngFor="let lender of (data$ | async)?.lenders" [value]="lender.lender_id">{{ lender.lender_id }}</ion-select-option></ion-select>
+      <p *ngIf="!(data$ | async)?.lenders?.length">Comparte tu identificador de Mi perfil con tu prestamista para que te registre en su cartera.</p>
+      <ion-button expand="block" [disabled]="requesting || !lenderId" (click)="solicitar()">Enviar solicitud real</ion-button>
+    </section>
   </main>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="page-fab">

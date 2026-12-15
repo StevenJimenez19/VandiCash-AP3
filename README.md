@@ -1,4 +1,14 @@
-# VandiCash — AP4 Conectividad y Modo Offline
+# VandiCash — Gestión de préstamos con Supabase
+
+La implementación actual añade autenticación por roles, clientes, solicitudes, préstamos, cuotas, pagos atómicos, cobros, comprobantes, avisos y reportes. Requiere configurar un proyecto Supabase; no utiliza credenciales de demostración para acceder.
+
+Consulta [configuración, migración, primer administrador y pruebas](docs/SUPABASE.md). Copia `.env.example` a `.env`, completa la URL y clave pública y ejecuta `npm run configure` antes de iniciar la app. El simulador, Bluetooth y las simulaciones offline se conservan.
+
+El nuevo entorno del prestamista sigue el recorrido administrativo del prototipo de Figma: Inicio, Cartera, Ruta y Perfil. Consulta [diseño, migración y resultados del panel administrativo](docs/ADMIN-FIGMA.md).
+
+El panel conserva la cartera y los cambios pendientes sin conexión. Consulta [el modo sin conexión del prestamista y sus pruebas](docs/OFFLINE-PRESTAMISTA.md).
+
+## Historial académico: AP4 Conectividad y Modo Offline
 
 Proyecto universitario del equipo **En busca de JSON** para Programación de Dispositivos Móviles.
 
