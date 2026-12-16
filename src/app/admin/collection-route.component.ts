@@ -4,6 +4,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { IonicModule } from '@ionic/angular/lazy';
 import { App } from '@capacitor/app';
 import { Capacitor, PluginListenerHandle } from '@capacitor/core';
 import * as L from 'leaflet';
@@ -13,12 +14,13 @@ import {
 import { RouteDeviceService } from './route-device.service';
 
 type RouteFilter = 'all' | 'today' | 'upcoming' | 'overdue' | 'nearby' | 'paid';
+type RoutePanel = 'points' | 'zone' | 'sensor' | 'data';
 type Reference = { location: Coordinates; stopId?: string; label: string };
 
 @Component({
   selector: 'app-collection-route',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, IonicModule],
   providers: [RouteDeviceService],
   templateUrl: './collection-route.component.html',
   styleUrl: './collection-route.component.scss',
@@ -34,6 +36,7 @@ export class CollectionRouteComponent implements AfterViewInit, OnChanges, OnDes
   readonly device = inject(RouteDeviceService);
   readonly radii = COLLECTION_RADII;
   readonly filter = signal<RouteFilter>('all');
+  readonly panel = signal<RoutePanel>('points');
   readonly sort = signal(false);
   readonly radius = signal<CollectionRadius>(100);
   readonly reference = signal<Reference | undefined>(undefined);
@@ -246,6 +249,31 @@ export class CollectionRouteComponent implements AfterViewInit, OnChanges, OnDes
 
   stopStatus(stop: CollectionStop): string {
     return {pending: 'Pendiente', overdue: 'Vencido', paid: 'Completado', none: 'Sin cuotas'}[stop.state];
+  }
+
+  chipState(kind: 'connection' | 'permission' | 'gps' | 'tracking' | 'sensor'): 'ok' | 'warn' | 'error' | 'idle' {
+    if (kind === 'connection') return this.online ? 'ok' : 'error';
+    if (kind === 'permission') {
+      const permission = this.device.permission();
+      if (permission === 'Denegado') return 'error';
+      if (permission.includes('autorizad')) return 'ok';
+      return 'warn';
+    }
+    if (kind === 'gps') {
+      const gps = this.device.gps();
+      if (gps === 'Ubicación disponible' || gps === 'Servicios de ubicación activados') return 'ok';
+      if (gps.includes('desactivados') || gps.includes('no disponible')) return 'error';
+      return 'warn';
+    }
+    if (kind === 'tracking') {
+      const tracking = this.device.tracking();
+      return tracking === 'active' ? 'ok' : tracking === 'starting' ? 'warn' : 'idle';
+    }
+    const sensor = this.device.sensor();
+    if (sensor === 'active') return 'ok';
+    if (sensor === 'waiting') return 'warn';
+    if (sensor === 'denied' || sensor === 'unavailable') return 'error';
+    return 'idle';
   }
 
   private setManualReference(latLng: L.LatLng): void {
