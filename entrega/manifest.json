@@ -1,16 +1,17 @@
 ﻿{
-    "generated_utc":  "2026-12-15T18:05:38.7828886Z",
+    "generated_utc":  "2026-12-17T04:19:07.8027949Z",
     "apk5":  {
-                 "protected_original":  true,
-                 "sha256":  "7ED23997A03EA4238B683167FC0BD9593325B4E8906DA2E2A4964284E3827BE0",
+                 "protected_original":  false,
+                 "sha256":  "CFB472E48648389AB18FB6F6EB027CD3C71BE8F25EA78ED2CCEA828916B8BEC4",
                  "file":  "APK 5.apk",
-                 "present":  true
+                 "present":  true,
+                 "expected_original_sha256":  "7ED23997A03EA4238B683167FC0BD9593325B4E8906DA2E2A4964284E3827BE0"
              },
     "apk6":  {
                  "signature_verified":  true,
-                 "sha256":  "8F715F9D5998481ABA56B4B3461C2D9DEA80568BEDCFFA5EC3449C5B996EC497",
-                 "verified_web_files":  1513,
+                 "sha256":  "0AE067070ABE126029B8752DD3E0DB5BBE9CECB7CECA01F31F08C0A074EC048D",
+                 "verified_web_files":  1500,
                  "file":  "APK 6.apk",
-                 "bytes":  6770425
+                 "bytes":  6769437
              }
 }
