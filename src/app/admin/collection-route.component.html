@@ -66,7 +66,7 @@
   } @else if (mapState() === 'offline') {
     <p class="notice" role="status" style="margin:.4rem .8rem">Sin conexión para descargar el mapa. Los puntos guardados y las distancias siguen disponibles.</p>
   } @else if (mapState() === 'error') {
-    <p class="notice" role="status" style="margin:.4rem .8rem">No se pudo cargar el mapa base. <button class="text-button" type="button" (click)="retryMap()">Reintentar</button></p>
+    <div class="notice" role="status" style="margin:.4rem .8rem">No se pudo cargar el mapa base. <button class="text-button" type="button" (click)="retryMap()">Reintentar</button></div>
   }
   @if (device.locationMessage()) {
     <p class="notice" role="status" style="margin:.4rem .8rem">{{ device.locationMessage() }}</p>
@@ -74,9 +74,9 @@
 </div>
 
 <p class="ruta-legend" aria-label="Leyenda del mapa">
-  <span style="--legend:#2364b0">Mi ubicación</span><span style="--legend:#ad6100">Pendiente</span>
-  <span style="--legend:#bc3740">Vencido</span><span style="--legend:#167250">Completado</span>
-  <span style="--legend:#53636e">Sin cuotas</span><span style="--legend:#6545aa">Zona de cobro</span>
+  <span class="route-current">Mi ubicación</span><span class="route-pending">Pendiente</span>
+  <span class="route-overdue">Vencido</span><span class="route-paid">Completado</span>
+  <span class="route-none">Sin cuotas</span><span class="route-zone">Zona de cobro</span>
 </p>
 
 <nav class="ruta-tabs" role="tablist" aria-label="Detalle de la ruta">
