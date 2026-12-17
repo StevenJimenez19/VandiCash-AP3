@@ -30,7 +30,7 @@
 
         <p class="login-status" role="status">{{ busy ? 'Procesando…' : message }}</p>
 
-        <button type="submit" class="btn btn-primary" [disabled]="busy">Entrar</button>
+        <button type="submit" class="btn btn-primary primary-action" [disabled]="busy">Entrar</button>
         <button type="button" class="btn btn-outline" [disabled]="busy" (click)="registrar()">Crear cuenta de cliente</button>
         <button *ngIf="cachedLender" type="button" class="btn btn-outline" [disabled]="busy" (click)="openCachedLender()">Abrir cartera guardada</button>
         <button *ngIf="cachedSimulator" type="button" class="btn btn-outline" [disabled]="busy" (click)="openCachedSimulator()">Abrir simulador guardado</button>
