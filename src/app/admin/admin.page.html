@@ -3,7 +3,7 @@
  <ion-refresher slot="fixed" (ionRefresh)="refreshWorkspace($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
  <main class="admin-shell">
   <p class="notice" role="status" *ngIf="message">{{ message }}</p>
-  <div class="loading" role="status" *ngIf="busy || (!loaded && syncStatus === 'syncing')"><ion-spinner name="crescent"></ion-spinner><span>Consultando tu cartera…</span></div>
+  <div class="loading" role="status" *ngIf="!loaded"><ion-spinner name="crescent"></ion-spinner><span>Consultando tu cartera…</span></div>
   <section class="empty" *ngIf="!loaded && !busy && syncStatus !== 'syncing'"><ion-icon name="cloud-offline-outline"></ion-icon><h1>No pudimos cargar tu cartera</h1><p>Comprueba tu conexión e inténtalo de nuevo.</p><button class="primary" (click)="load()">Reintentar <ion-icon name="refresh-outline"></ion-icon></button></section>
   <ng-container *ngIf="loaded" [ngSwitch]="view">
    <section *ngSwitchCase="'home'" class="content-pane">
