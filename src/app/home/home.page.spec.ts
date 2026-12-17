@@ -6,12 +6,6 @@ import { HomePageModule } from './home.module';
 import { HomePage } from './home.page';
 import { BLUETOOTH_SHARE, type PairedDevice } from '../bluetooth-share';
 
-const BluetoothShare = {
-      requestAccess: vi.fn(),
-      pairedDevices: vi.fn(),
-      stopListening: vi.fn(),
-    };
-
 describe('HomePage', () => {
   let component: HomePage;
   let fixture: ComponentFixture<HomePage>;
@@ -26,16 +20,16 @@ describe('HomePage', () => {
 
   beforeEach(async () => {
     bluetooth = {
-      requestAccess: vi.fn(),
-      pairedDevices: vi.fn(),
-      startListening: vi.fn(),
-      stopListening: vi.fn(),
-      sendSimulation: vi.fn(),
-      addListener: vi.fn(),
+      requestAccess: vi.fn().mockResolvedValue({ granted: true }),
+      pairedDevices: vi.fn().mockResolvedValue({ devices: [] }),
+      startListening: vi.fn().mockResolvedValue(undefined),
+      stopListening: vi.fn().mockResolvedValue(undefined),
+      sendSimulation: vi.fn().mockResolvedValue(undefined),
+      addListener: vi.fn().mockResolvedValue({ remove: vi.fn().mockResolvedValue(undefined) }),
     };
     await TestBed.configureTestingModule({
       imports: [HomePageModule, IonicStorageModule.forRoot(), RouterModule.forRoot([])],
-      providers: [{provide: BLUETOOTH_SHARE, useValue: BluetoothShare}],
+      providers: [{provide: BLUETOOTH_SHARE, useValue: bluetooth}],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePage);
