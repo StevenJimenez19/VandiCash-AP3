@@ -1,5 +1,5 @@
 import { convertToParamMap, ActivatedRoute, Router } from '@angular/router';
-import { AlertController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular/lazy';
 import { BehaviorSubject } from 'rxjs';
 import { AdminPage } from './admin.page';
 import { AuthService } from '../core/auth.service';

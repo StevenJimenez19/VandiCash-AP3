@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, NgZone, OnDestroy } from '@angular/core';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { RefresherCustomEvent, ToastController } from '@ionic/angular';
+import { RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
 import { NetworkService } from '../network.service';
 import { OfflineService } from '../offline.service';
 import { BLUETOOTH_SHARE, type PairedDevice, type SharedSimulation } from '../bluetooth-share';
