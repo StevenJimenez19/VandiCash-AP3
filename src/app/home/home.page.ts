@@ -1,10 +1,12 @@
-import { ChangeDetectorRef, Component, Inject, NgZone, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy } from '@angular/core';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { Subscription } from 'rxjs';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular';
 import { NetworkService } from '../network.service';
 import { OfflineService } from '../offline.service';
-import { BLUETOOTH_SHARE, type BluetoothSharePlugin, type PairedDevice, type SharedSimulation } from '../bluetooth-share';
+import { BLUETOOTH_SHARE, type PairedDevice, type SharedSimulation } from '../bluetooth-share';
+import { inject } from '@angular/core';
+import { AuthService } from '../core/auth.service';
+import { flatSchedule } from '../core/models';
 
 @Component({
   selector: 'app-home',
@@ -13,6 +15,25 @@ import { BLUETOOTH_SHARE, type BluetoothSharePlugin, type PairedDevice, type Sha
   standalone: false,
 })
 export class HomePage implements OnDestroy {
+  private bluetooth = inject(BLUETOOTH_SHARE);
+  readonly auth = inject(AuthService);
+  lenderId = '';
+  requesting = false;
+  async ionViewWillEnter(): Promise<void> {
+    try { await this.offline.start(); await this.offline.open(); }
+    catch (e) { this.syncMessage = (e as Error).message; }
+    finally { this.changeDetector.markForCheck(); }
+  }
+  async solicitar(): Promise<void> {
+    if (this.requesting || !this.lenderId) return;
+    this.requesting = true;
+    try {
+      const confirmed = await this.offline.save({ monto:this.monto, plazo:this.plazo, frecuencia:this.frecuencia }, this.lenderId);
+      this.syncMessage = confirmed ? 'Solicitud recibida por Supabase. Queda pendiente de aprobación.'
+        : 'Solicitud guardada en este dispositivo. Consulta su estado en Sincronización.';
+    } catch (e) { this.syncMessage = (e as Error).message; }
+    finally { this.requesting = false; this.changeDetector.markForCheck(); }
+  }
   monto = 20000;
   plazo = 6;
   frecuencia: 'Quincenal' | 'Mensual' = 'Quincenal';
@@ -22,6 +43,7 @@ export class HomePage implements OnDestroy {
   readonly data$;
   readonly syncing$;
   readonly syncError$;
+  readonly legacyPending$;
   syncMessage = '';
   readonly bluetoothAvailable = Capacitor.getPlatform() === 'android';
   bluetoothPanelOpen = false;
@@ -32,7 +54,6 @@ export class HomePage implements OnDestroy {
   selectedAddress = '';
   receivedSimulation: SharedSimulation | null = null;
   private bluetoothListeners: PluginListenerHandle[] = [];
-  private syncCompletedSubscription: Subscription;
 
   constructor(
     private toastCtrl: ToastController,
@@ -40,20 +61,16 @@ export class HomePage implements OnDestroy {
     private offline: OfflineService,
     private zone: NgZone,
     private changeDetector: ChangeDetectorRef,
-    @Inject(BLUETOOTH_SHARE) private bluetooth: BluetoothSharePlugin,
   ) {
     this.connected$ = network.connected$;
     this.connectionType$ = network.connectionType$;
     this.data$ = offline.data$;
     this.syncing$ = offline.syncing$;
     this.syncError$ = offline.syncError$;
-    this.syncCompletedSubscription = offline.syncCompleted$.subscribe(() => {
-      this.syncMessage = 'Sincronización completada: registro confirmado por el servidor.';
-    });
+    this.legacyPending$ = offline.legacyPending$;
   }
 
   ngOnDestroy(): void {
-    this.syncCompletedSubscription.unsubscribe();
     void this.cleanupBluetooth();
   }
 
@@ -186,8 +203,8 @@ export class HomePage implements OnDestroy {
   }
 
   get cuota(): number {
-    const pagos = this.frecuencia === 'Quincenal' ? this.plazo * 2 : this.plazo;
-    return this.total / pagos;
+    const first = flatSchedule(this.monto, 10, this.plazo, this.frecuencia)[0];
+    return first.principal + first.interest;
   }
 
   seleccionarPlazo(plazo: number): void {
@@ -203,12 +220,9 @@ export class HomePage implements OnDestroy {
     try {
       await this.network.refresh();
       await this.offline.synchronize();
-      const pendientes = this.offline.data$.value.pendientes.length;
       message = !this.network.connected$.value
         ? 'Sin conexión. Tus registros siguen guardados localmente.'
-        : pendientes > 0
-          ? this.offline.syncError$.value ?? `Aún hay ${pendientes} registro(s) pendiente(s). Se reintentará automáticamente.`
-          : 'Sincronización al día: no hay registros pendientes.';
+        : this.offline.syncError$.value || 'Consulta el resultado en Estado de sincronización.';
     } catch {
       message = 'No se pudo comprobar la sincronización. Inténtalo de nuevo.';
     } finally {
@@ -216,6 +230,15 @@ export class HomePage implements OnDestroy {
     }
     const toast = await this.toastCtrl.create({ message, duration: 3000, position: 'bottom' });
     await toast.present();
+  }
+
+  count(items: {status: string}[], status: string): number {
+    return items.filter(item => item.status === status).length;
+  }
+
+  async syncNow(): Promise<void> {
+    this.syncMessage = '';
+    await this.offline.synchronize();
   }
 
   async restablecer(mostrarMensaje = true): Promise<void> {
@@ -248,7 +271,7 @@ export class HomePage implements OnDestroy {
       const synced = await this.offline.save({ monto: this.monto, plazo: this.plazo, frecuencia: this.frecuencia });
       const toast = await this.toastCtrl.create({
         message: synced
-          ? 'Simulación sincronizada con el servidor de demostración.'
+          ? 'Simulación guardada en Supabase.'
           : this.network.connected$.value
             ? 'Guardada localmente; se reintentará al reconectar.'
             : 'Estás sin conexión, tus datos se guardarán localmente.',

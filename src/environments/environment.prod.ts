@@ -1,4 +1,4 @@
-export const environment = {
+import { supabaseConfig } from './supabase.config';
+export const environment = { ...supabaseConfig,
   production: true,
-  apiUrl: 'https://vandicash-ap4-demo.stevenjimenez1909.workers.dev',
 };

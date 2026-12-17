@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="VandiCash">
+  <circle cx="24" cy="24" r="22" fill="currentColor"/>
+  <path d="M13 17 L24 36 L35 17" stroke="#ffffff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19 27 L29 27" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+</svg>

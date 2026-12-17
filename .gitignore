@@ -1,83 +1,52 @@
-# Specifies intentionally untracked files to ignore when using Git
-# http://git-scm.com/docs/gitignore
+﻿# Dependencias y resultados regenerables
+/node_modules/
+/.angular/
+/www/
+/dist/
+/out-tsc/
+/coverage/
+/tmp/
+/output/
+/.sourcemaps/
+/.nx/
+/platforms/
+/plugins/
+/android/.gradle/
+/android/**/build/
+/supabase/.temp/
 
-*~
-*.sw[mnpcod]
-.tmp
+# Configuración local y credenciales
+.env
+.env.*
+!.env.example
+/.vscode/
+**/local.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# Registros y archivos temporales
+*.log
+npm-debug.log*
+yarn-error.log*
 *.tmp
 *.tmp.*
-UserInterfaceState.xcuserstate
-$RECYCLE.BIN/
-
-*.log
-log.txt
-
-
-/.sourcemaps
-/.versions
-/coverage
-
-# Ionic
-/.ionic
-/www
-/platforms
-/plugins
-
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
-
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
-
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-project
-*.sublime-workspace
-
-# Visual Studio Code
-/.vscode/
-.history/*
-
-
-# Miscellaneous
-/.angular
-/.angular/cache
-.sass-cache/
-/.nx
-/.nx/cache
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-
-# System files
+*~
+*.swp
+*.swo
+*.hprof
+*.class
 .DS_Store
 Thumbs.db
+$RECYCLE.BIN/
+.idea/
+.history/
+.sass-cache/
+.ionic/
+testem.log
 
-# Entregas individuales y archivos generados: se entregan aparte del repositorio grupal.
-/entrega/Tarea_3/Individual/
-/entrega/Tarea_4/Individual/
-/entrega/Tarea_3/Equipo/*.zip
-/entrega/Tarea_4/Equipo/*.zip
-/entrega/Tarea_4/Equipo/*.apk
-/entrega/Tarea_4/Equipo/*.mp4
-/entrega/Tarea_4/Equipo/AP4_EnBuscaDeJSON/documentacion/capturas/android/*.mp4
-/entrega/_revision/
-/scripts/print-at3.mjs
-
-# Auxiliares locales que no forman parte del repositorio de entrega
-/scripts/capture-evidence.mjs
-/entrega/Tarea_3/Equipo/AP3_EnBuscaDeJSON/ENLACE_GITHUB.txt
-/entrega/Tarea_3/Equipo/AP3_EnBuscaDeJSON/GUION_VIDEO.md
-/entrega/Tarea_3/Equipo/AP3_EnBuscaDeJSON/LEEME_ENTREGA.md
+# Solo las dos APK definitivas pertenecen a la entrega
+*.apk
+!/entrega/APK/APK 5.apk
+!/entrega/APK/APK 6.apk

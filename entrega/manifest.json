@@ -1,0 +1,16 @@
+﻿{
+    "generated_utc":  "2026-12-15T18:05:38.7828886Z",
+    "apk5":  {
+                 "protected_original":  true,
+                 "sha256":  "7ED23997A03EA4238B683167FC0BD9593325B4E8906DA2E2A4964284E3827BE0",
+                 "file":  "APK 5.apk",
+                 "present":  true
+             },
+    "apk6":  {
+                 "signature_verified":  true,
+                 "sha256":  "8F715F9D5998481ABA56B4B3461C2D9DEA80568BEDCFFA5EC3449C5B996EC497",
+                 "verified_web_files":  1513,
+                 "file":  "APK 6.apk",
+                 "bytes":  6770425
+             }
+}

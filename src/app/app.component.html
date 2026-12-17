@@ -1,6 +1,6 @@
 <ion-app>
-  <ion-split-pane contentId="main-content" when="(min-width: 992px)">
-    <ion-menu contentId="main-content" menuId="principal" type="overlay">
+  <ion-split-pane contentId="main-content" when="false">
+    <ion-menu contentId="main-content" menuId="principal" type="overlay" [disabled]="(auth.profile$ | async) === null">
       <ion-header>
         <ion-toolbar class="menu-toolbar">
           <ion-title>
@@ -13,13 +13,17 @@
         <div class="menu-intro">
           <div class="menu-logo" aria-hidden="true">VC</div>
           <div>
-            <strong>En busca de JSON</strong>
-            <p>Proyecto universitario</p>
+            <ng-container *ngIf="(auth.profile$ | async)?.role === 'lender'; else teamIdentity"><strong>{{ (auth.profile$ | async)?.full_name }}</strong><p>Prestamista · VandiCash</p></ng-container>
+            <ng-template #teamIdentity><strong>En busca de JSON</strong><p>Proyecto universitario</p></ng-template>
           </div>
         </div>
 
         <ion-list lines="none">
           <ion-menu-toggle autoHide="false">
+            <ng-container *ngIf="(auth.profile$ | async)?.role === 'lender'; else clientMenu">
+              <ion-item *ngFor="let item of adminMenu" routerLink="/admin" [queryParams]="{view:item.view}" routerDirection="root" routerLinkActive="selected" [routerLinkActiveOptions]="{exact:true}" detail="false"><ion-icon slot="start" [name]="item.icon"></ion-icon><ion-label>{{ item.label }}</ion-label></ion-item>
+            </ng-container>
+            <ng-template #clientMenu>
             <ion-item routerLink="/simulador" routerDirection="root" detail="false">
               <ion-icon slot="start" name="calculator-outline"></ion-icon>
               <ion-label>Hagamos números</ion-label>
@@ -30,13 +34,14 @@
             </ion-item>
             <ion-item routerLink="/avisos" routerDirection="root" detail="false">
               <ion-icon slot="start" name="notifications-outline"></ion-icon>
-              <ion-label>Tus avisos</ion-label>
+              <ion-label>Tus avisos</ion-label><ion-badge *ngIf="notices.unread$ | async as count">{{ count }}</ion-badge>
             </ion-item>
             <ion-item routerLink="/perfil" routerDirection="root" detail="false">
               <ion-icon slot="start" name="person-circle-outline"></ion-icon>
               <ion-label>Mi perfil</ion-label>
             </ion-item>
-            <ion-item routerLink="/login" routerDirection="root" detail="false">
+            </ng-template>
+            <ion-item button (click)="auth.logout()" detail="false">
               <ion-icon slot="start" name="log-out-outline"></ion-icon>
               <ion-label>Cerrar sesión</ion-label>
             </ion-item>

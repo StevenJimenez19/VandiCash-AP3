@@ -23,7 +23,4 @@ export interface BluetoothSharePlugin {
 }
 
 export const BluetoothShare = registerPlugin<BluetoothSharePlugin>('BluetoothShare');
-export const BLUETOOTH_SHARE = new InjectionToken<BluetoothSharePlugin>('BluetoothShare', {
-  providedIn: 'root',
-  factory: () => BluetoothShare,
-});
+export const BLUETOOTH_SHARE = new InjectionToken<BluetoothSharePlugin>('BluetoothShare', {providedIn:'root',factory:()=>BluetoothShare});

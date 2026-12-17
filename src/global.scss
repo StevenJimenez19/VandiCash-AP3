@@ -1,3 +1,5 @@
+@use "./theme/admin";
+
 /*
  * App Global CSS
  * ----------------------------------------------------------------------------
@@ -34,21 +36,13 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-/* El proyecto usa un tema claro fijo para mantener la presentación de Figma. */
+@import "@ionic/angular/css/palettes/dark.class.css";
 
-:root {
-  --ion-font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ion-color-primary: #17785d;
-  --ion-color-primary-rgb: 23, 120, 93;
-  --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #146a52;
-  --ion-color-primary-tint: #2e866d;
-}
+
 
 html,
 body {
-  background: #f8f7f2;
+  background: var(--vc-canvas);
 }
 
 *,
@@ -61,7 +55,7 @@ ion-content,
 ion-toolbar,
 ion-footer,
 ion-tab-bar {
-  --background: #f8f7f2;
+  --background: var(--vc-canvas);
 }
 
 ion-content {
@@ -70,13 +64,13 @@ ion-content {
 }
 
 ion-toolbar {
-  --color: #17352f;
+  --color: var(--vc-text);
   --padding-start: 8px;
   --padding-end: 8px;
 }
 
 ion-menu-button {
-  --color: #17785d;
+  --color: var(--vc-accent);
 }
 
 ion-tab-bar {
@@ -88,20 +82,20 @@ ion-tab-bar {
 }
 
 ion-tab-button {
-  --background: #f8f7f2;
-  --color: #81908b;
-  --color-selected: #17785d;
+  --background: var(--vc-canvas);
+  --color: var(--vc-muted);
+  --color-selected: var(--vc-accent);
   min-width: 0;
   font-size: 0.72rem;
 }
 
 .brand-vandi {
-  color: #14765c;
+  color: var(--vc-accent);
   font-weight: 700;
 }
 
 .brand-cash {
-  color: #18342f;
+  color: var(--vc-text);
   font-weight: 400;
 }
 
@@ -122,7 +116,7 @@ ion-tab-button {
 .page-heading {
   .eyebrow {
     margin: 0 0 6px;
-    color: #17785d;
+    color: var(--vc-accent);
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -130,25 +124,33 @@ ion-tab-button {
 
   h1 {
     margin: 0;
-    color: #17352f;
+    color: var(--vc-text);
     font-size: clamp(1.8rem, 8vw, 2.25rem);
     letter-spacing: -0.035em;
   }
 
   p:not(.eyebrow) {
     margin: 7px 0 0;
-    color: #7b8984;
+    color: var(--vc-muted);
     font-size: 0.9rem;
   }
 }
 
 .primary-action {
-  --background: #17785d;
+  --background: var(--vc-accent);
   --border-radius: 16px;
   min-height: 54px;
   font-weight: 600;
   text-transform: none;
 }
+
+app-client-navigation { display: block; flex-shrink: 0; }
+button, a, ion-button { touch-action: manipulation; }
+:focus-visible { outline: 3px solid #477fbd; outline-offset: 3px; }
+.menu-content ion-item.selected { --background: var(--vc-soft); --color: var(--vc-accent); }
+ion-card { box-shadow: 0 4px 18px rgb(23 53 47 / 5%); }
+ion-input, ion-select { --highlight-color-focused: var(--vc-accent); }
+@media (max-width: 360px) { .page-shell { padding-inline: 16px; } }
 
 @media (min-width: 992px) {
   ion-menu {
@@ -170,3 +172,34 @@ ion-tab-button {
     animation-iteration-count: 1 !important;
   }
 }
+
+ion-alert, ion-modal, ion-popover, ion-action-sheet {
+  --background: var(--vc-surface);
+  --color: var(--vc-text);
+}
+ion-card, ion-card-title, ion-card-content { color: var(--vc-text); }
+ion-card-subtitle { color: var(--vc-muted); }
+.sync-toast { --background: var(--vc-soft); --color: var(--vc-text); --border-radius: 16px; }
+.menu-logo, .login-logo, app-admin .hero { background: var(--vc-brand); color: var(--vc-brand-contrast); }
+app-admin .chips .selected { color: var(--ion-color-primary-contrast); }
+app-admin .hero small { color: #e1ede5; }
+app-admin .admin-header .admin-topbar {
+  max-width: 560px; min-height: 56px; margin: 0 auto; padding: 4px 16px;
+}
+app-admin .admin-header .brand { font-size: 23px; white-space: nowrap; }
+app-admin .admin-header app-connectivity-indicator { margin-left: auto; }
+app-admin .admin-footer nav { padding: 7px 8px; gap: 0; }
+app-admin .admin-footer a { position: relative; flex: 1; min-width: 0; min-height: 48px; gap: 3px; font-size: 10px; }
+app-admin .admin-footer ion-badge { position: absolute; top: 0; left: 57%; font-size: 10px; }
+app-admin .admin-footer a ion-icon { padding: 4px 11px; }
+.leaflet-container { background: var(--vc-map); color: var(--vc-text); font-family: var(--ion-font-family); }
+.leaflet-control-zoom a, .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-tooltip {
+  background: var(--vc-surface); color: var(--vc-text); border-color: var(--vc-line);
+}
+.leaflet-container .leaflet-control-attribution { background: var(--vc-surface); color: var(--vc-muted); }
+.leaflet-container a { color: var(--vc-accent); }
+.leaflet-tooltip-top::before { border-top-color: var(--vc-surface); }
+.leaflet-tooltip-bottom::before { border-bottom-color: var(--vc-surface); }
+:root[data-theme='dark'] .leaflet-tile-pane { filter: brightness(.78) saturate(.85); }
+app-connectivity-indicator ion-popover { --width: min(340px, calc(100vw - 24px)); }
+ion-toolbar app-connectivity-indicator[slot='end'] { margin-inline-end: 8px; }

@@ -1,0 +1,216 @@
+<header class="ruta-status" aria-label="Estado de la ruta">
+  <span class="ruta-chip" [attr.data-state]="chipState('connection')">
+    <span class="dot" aria-hidden="true"></span>{{ online ? 'En línea' : 'Sin conexión' }}
+  </span>
+  <span class="ruta-chip" [attr.data-state]="chipState('permission')">
+    <span class="dot" aria-hidden="true"></span>{{ device.permission() }}
+  </span>
+  <span class="ruta-chip" [attr.data-state]="chipState('gps')">
+    <span class="dot" aria-hidden="true"></span>{{ device.gps() }}
+  </span>
+  <span class="ruta-chip" [attr.data-state]="chipState('tracking')">
+    <span class="dot" aria-hidden="true"></span>
+    {{ device.tracking() === 'active' ? 'Rastreo activo' : device.tracking() === 'starting' ? 'Iniciando rastreo' : 'Rastreo detenido' }}
+  </span>
+  <span class="ruta-chip" [attr.data-state]="chipState('sensor')">
+    <span class="dot" aria-hidden="true"></span>
+    @switch (device.sensor()) {
+      @case ('off') { Sensor apagado }
+      @case ('waiting') { Esperando sensor }
+      @case ('active') { {{ device.moving() ? 'Movimiento' : 'En reposo' }} }
+      @case ('denied') { Sensor denegado }
+      @case ('unavailable') { Sensor no disponible }
+    }
+  </span>
+</header>
+
+<div class="ruta-stage">
+  <div #mapSurface class="ruta-map" aria-label="Mapa interactivo de puntos de cobro" role="region"
+       (touchstart)="$event.stopPropagation()"></div>
+
+  @if (reference() && distance() !== undefined) {
+    <div class="ruta-proximity" role="status" [attr.data-state]="proximity()">
+      <strong>
+        @switch (proximity()) {
+          @case ('inside') { Dentro de la zona }
+          @case ('outside') { Fuera de la zona }
+          @case ('uncertain') { Proximidad incierta }
+        }
+      </strong>
+      <span>{{ distance() | number:'1.0-0' }} m · radio {{ radius() }} m</span>
+      @if (proximity() !== 'uncertain' && transition()) {
+        <small>{{ transition() }}</small>
+      }
+    </div>
+  }
+
+  <div class="ruta-fabs" aria-label="Controles del mapa">
+    <button class="fab" type="button" (click)="center()" [disabled]="!device.position()" aria-label="Centrar en mi ubicación">
+      <ion-icon name="locate-outline" aria-hidden="true"></ion-icon>
+    </button>
+    @if (device.tracking() === 'off') {
+      <button class="fab accent" type="button" (click)="device.startTracking()" [disabled]="device.locating()" aria-label="Iniciar rastreo continuo">
+        <ion-icon name="play-outline" aria-hidden="true"></ion-icon>
+      </button>
+    } @else {
+      <button class="fab accent on" type="button" (click)="device.stopTracking()" aria-label="Detener rastreo continuo">
+        <ion-icon name="stop-outline" aria-hidden="true"></ion-icon>
+      </button>
+    }
+    <button class="fab mini" type="button" (click)="zoom(1)" aria-label="Acercar mapa">+</button>
+    <button class="fab mini" type="button" (click)="zoom(-1)" aria-label="Alejar mapa">−</button>
+  </div>
+
+  @if (mapState() === 'loading') {
+    <p class="notice" role="status" style="margin:.4rem .8rem">Cargando mapa base…</p>
+  } @else if (mapState() === 'offline') {
+    <p class="notice" role="status" style="margin:.4rem .8rem">Sin conexión para descargar el mapa. Los puntos guardados y las distancias siguen disponibles.</p>
+  } @else if (mapState() === 'error') {
+    <div class="notice" role="status" style="margin:.4rem .8rem">No se pudo cargar el mapa base. <button class="text-button" type="button" (click)="retryMap()">Reintentar</button></div>
+  }
+  @if (device.locationMessage()) {
+    <p class="notice" role="status" style="margin:.4rem .8rem">{{ device.locationMessage() }}</p>
+  }
+</div>
+
+<p class="ruta-legend" aria-label="Leyenda del mapa">
+  <span class="route-current">Mi ubicación</span><span class="route-pending">Pendiente</span>
+  <span class="route-overdue">Vencido</span><span class="route-paid">Completado</span>
+  <span class="route-none">Sin cuotas</span><span class="route-zone">Zona de cobro</span>
+</p>
+
+<nav class="ruta-tabs" role="tablist" aria-label="Detalle de la ruta">
+  <button role="tab" type="button" [attr.aria-selected]="panel()==='points'" [class.active]="panel()==='points'" (click)="panel.set('points')">
+    <ion-icon name="list-outline" aria-hidden="true"></ion-icon>Puntos
+  </button>
+  <button role="tab" type="button" [attr.aria-selected]="panel()==='zone'" [class.active]="panel()==='zone'" (click)="panel.set('zone')">
+    <ion-icon name="radio-outline" aria-hidden="true"></ion-icon>Zona
+  </button>
+  <button role="tab" type="button" [attr.aria-selected]="panel()==='sensor'" [class.active]="panel()==='sensor'" (click)="panel.set('sensor')">
+    <ion-icon name="pulse-outline" aria-hidden="true"></ion-icon>Sensor
+  </button>
+  <button role="tab" type="button" [attr.aria-selected]="panel()==='data'" [class.active]="panel()==='data'" (click)="panel.set('data')">
+    <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>Datos
+  </button>
+</nav>
+
+<section class="ruta-panel card" role="tabpanel" aria-live="polite">
+  @switch (panel()) {
+    @case ('points') {
+      <div class="ruta-row">
+        <label class="route-select">
+          Mostrar
+          <select [ngModel]="filter()" (ngModelChange)="filter.set($event)">
+            <option value="all">Todos</option><option value="today">Hoy</option><option value="upcoming">Próximos</option>
+            <option value="overdue">Vencidos</option><option value="nearby" [disabled]="!device.position()">Cercanos</option>
+            <option value="paid">Completados</option>
+          </select>
+        </label>
+        <button class="secondary" type="button" [disabled]="!device.position()" [attr.aria-pressed]="sort()" (click)="sort.set(!sort())">
+          {{ sort() ? 'Quitar orden por proximidad' : 'Ordenar por proximidad' }}
+        </button>
+      </div>
+      @if (locationsError) {
+        <p class="notice" role="status">{{ locationsError }}</p>
+      } @else if (!stops.length) {
+        <p class="muted">Aún no hay puntos de cobro autorizados. El cliente puede compartir uno desde Mi perfil.</p>
+      }
+      @for (stop of visibleStops(); track stop.id) {
+        <button class="route-stop" type="button" (click)="select(stop)" [attr.aria-pressed]="reference()?.stopId === stop.id">
+          <span class="route-stop-main"><b>{{ stop.clientName }}</b><small>{{ stopStatus(stop) }} @if (stop.installment) { · {{ stop.installment.due_date }} }</small></span>
+          <span>{{ stop.distance === undefined ? 'Sin distancia' : ((stop.distance | number:'1.0-0') + ' m') }}</span>
+        </button>
+      } @empty {
+        <p class="muted">No hay puntos para este filtro.</p>
+      }
+    }
+
+    @case ('zone') {
+      <div class="ruta-row">
+        <button class="secondary" type="button" (click)="manualMode.set(!manualMode())">
+          {{ manualMode() ? 'Cancelar selección' : 'Elegir referencia en el mapa' }}
+        </button>
+        @if (manualMode()) {
+          <button class="text-button" type="button" (click)="useMapCenter()">Usar el centro del mapa</button>
+        }
+        @if (reference()) {
+          <button class="text-button" type="button" (click)="clearReference()">Quitar referencia</button>
+        }
+      </div>
+      @if (manualMode()) {
+        <p class="muted">Toca el mapa o usa su centro como referencia.</p>
+      }
+      <label class="route-select">
+        Radio de la zona
+        <select [ngModel]="radius()" (ngModelChange)="setRadius($event)">
+          @for (option of radii; track option) {
+            <option [ngValue]="option">{{ option === 1000 ? '1 km' : option + ' m' }}</option>
+          }
+        </select>
+      </label>
+      @if (reference(); as chosen) {
+        <p><strong>{{ chosen.label }}</strong></p>
+        @if (selected(); as stop) {
+          <p class="muted">{{ stop.address }} · {{ stopStatus(stop) }}</p>
+          <p>Monto pendiente {{ stop.amount | currency:'DOP':'RD$ ' }} @if (stop.installment) { · Cuota {{ stop.installment.number }} · {{ stop.installment.due_date }} }</p>
+          @if (stop.installment) {
+            <button class="text-button" type="button" (click)="openDetails(stop)">Consultar préstamo</button>
+          }
+        }
+        @if (distance() === undefined) {
+          <p class="muted">Obtén tu ubicación para calcular la distancia.</p>
+        }
+      } @else {
+        <p class="muted">Selecciona un punto autorizado o una referencia en el mapa.</p>
+      }
+    }
+
+    @case ('sensor') {
+      <div class="ruta-row">
+        @if (device.sensor() === 'off' || device.sensor() === 'unavailable' || device.sensor() === 'denied') {
+          <button class="secondary" type="button" (click)="device.startSensor()">Activar sensor</button>
+        } @else {
+          <button class="secondary" type="button" (click)="device.stopSensor()">Desactivar sensor</button>
+        }
+      </div>
+      <p role="status">
+        @switch (device.sensor()) {
+          @case ('off') { Sensor desactivado. }
+          @case ('waiting') { Esperando lecturas del acelerómetro… }
+          @case ('unavailable') { No se recibieron lecturas del sensor. Usa HTTPS o localhost y revisa que tu dispositivo tenga acelerómetro y que el navegador permita sensores de movimiento. }
+          @case ('denied') { Permiso del sensor denegado. Habilita el acceso a sensores de movimiento en los ajustes del navegador y vuelve a activar el sensor. }
+          @case ('active') { Sensor activo. {{ device.moving() ? 'Movimiento detectado.' : 'Dispositivo en reposo.' }} }
+        }
+      </p>
+      @if (device.acceleration(); as axes) {
+        <p class="muted">{{ device.includesGravity() ? 'Aceleración con gravedad' : 'Aceleración lineal' }} en m/s²</p>
+        <dl class="route-readings">
+          <dt>Eje X</dt><dd>{{ axes.x | number:'1.2-2' }}</dd>
+          <dt>Eje Y</dt><dd>{{ axes.y | number:'1.2-2' }}</dd>
+          <dt>Eje Z</dt><dd>{{ axes.z | number:'1.2-2' }}</dd>
+        </dl>
+      }
+    }
+
+    @case ('data') {
+      <div class="ruta-row">
+        <button class="secondary" type="button" (click)="device.locate()" [disabled]="device.locating() || device.tracking() !== 'off'">
+          {{ device.locating() ? 'Obteniendo ubicación…' : 'Obtener mi ubicación' }}
+        </button>
+      </div>
+      <dl class="route-readings">
+        @if (device.position(); as position) {
+          <dt>Latitud</dt><dd>{{ position.coords.latitude | number:'1.6-6' }}</dd>
+          <dt>Longitud</dt><dd>{{ position.coords.longitude | number:'1.6-6' }}</dd>
+          <dt>Precisión</dt><dd>±{{ position.coords.accuracy | number:'1.0-1' }} m</dd>
+          <dt>Última ubicación</dt><dd>{{ position.timestamp | date:'medium' }}</dd>
+        } @else {
+          <dt>Latitud</dt><dd>—</dd>
+          <dt>Longitud</dt><dd>—</dd>
+          <dt>Precisión</dt><dd>—</dd>
+          <dt>Última ubicación</dt><dd>—</dd>
+        }
+      </dl>
+    }
+  }
+</section>

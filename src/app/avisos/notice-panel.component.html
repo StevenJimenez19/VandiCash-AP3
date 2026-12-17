@@ -1,0 +1,107 @@
+  <main class="page-shell">
+    <p class="notice-feedback" role="status" *ngIf="center.message$ | async as message">{{ message }}</p>
+    <section class="page-heading">
+      <p class="eyebrow">NOTIFICACIONES</p>
+      <h1>Tus avisos</h1>
+      <p>Toca un aviso para ver el mensaje completo.</p>
+    </section>
+    <p class="notice-feedback" role="alert" *ngIf="errorAccion && !avisoAbierto">{{ errorAccion }}</p>
+
+    <p class="notice-feedback" role="alert" *ngIf="errorCarga">
+      {{ cargados ? 'No se pudieron actualizar tus avisos. Se muestran los últimos recibidos.' : 'No se pudieron cargar tus avisos.' }}
+      <button type="button" (click)="ionViewWillEnter()">Reintentar</button>
+    </p>
+    <p class="notice-feedback" role="alert" *ngIf="errorLectura && !avisoAbierto">
+      No se pudo confirmar la lectura. Abre el aviso o vuelve a marcarlo como leído.
+    </p>
+    <p role="status" *ngIf="!cargados && !errorCarga">Cargando avisos…</p>
+
+    <div class="notice-controls" *ngIf="cargados">
+      <ion-button fill="clear" (click)="marcarTodos()" [disabled]="!nuevos || marcandoTodos">Marcar todas como leídas</ion-button>
+      <p class="notice-count" role="status">
+        {{ nuevos === 1 ? '1 aviso nuevo' : nuevos ? nuevos + ' avisos nuevos' : 'Sin avisos nuevos' }}
+      </p>
+      <div class="notice-filters" role="group" aria-label="Filtrar avisos" *ngIf="avisos.length">
+        <button type="button" [attr.aria-pressed]="!soloNuevos" (click)="soloNuevos = false">Todos</button>
+        <button type="button" [attr.aria-pressed]="soloNuevos" (click)="soloNuevos = true">Nuevos</button>
+      </div>
+    </div>
+
+    <p class="gesture-hint" *ngIf="nuevos">
+      <ion-icon name="swap-horizontal-outline" aria-hidden="true"></ion-icon>
+      Desliza a la izquierda para marcar como leído; a la derecha para eliminar. También puedes usar los botones del detalle.
+    </p>
+
+    <ng-container *ngFor="let grupo of grupos">
+      <ng-container *ngIf="porGrupo(grupo) as avisosVisibles">
+        <section *ngIf="avisosVisibles.length" class="notice-group">
+          <h2>{{ grupo }}</h2>
+          <ion-list lines="none">
+            <ion-item-sliding #sliding *ngFor="let aviso of avisosVisibles; trackBy: identificarAviso">
+              <ion-item class="notice-item" [class.is-new]="!aviso.read_at" [button]="true" [detail]="true"
+                aria-haspopup="dialog" (click)="abrirDetalle(aviso)">
+                <div slot="start" class="notice-icon">
+                  <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+                </div>
+                <ion-label class="ion-text-wrap">
+                  <h3>{{ aviso.title }}</h3>
+                  <p class="notice-preview">{{ aviso.body }}</p>
+                  <div class="notice-meta">
+                    <span class="notice-status" [class.is-new]="!aviso.read_at">{{ aviso.read_at ? 'Leído' : 'Nuevo' }}</span>
+                    <time [attr.datetime]="aviso.created_at">{{ aviso.created_at | date:'dd/MM/yyyy, HH:mm':'-0400' }}</time>
+                  </div>
+                </ion-label>
+              </ion-item>
+              <ion-item-options side="start"><ion-item-option color="danger" (click)="eliminar(aviso)">Eliminar</ion-item-option></ion-item-options>
+              <ion-item-options *ngIf="!aviso.read_at" side="end" (ionSwipe)="marcarLeido(aviso.id, sliding)">
+                <ion-item-option color="primary" [expandable]="true" [disabled]="guardando.has(aviso.id)" (click)="marcarLeido(aviso.id, sliding)">
+                  <ion-icon slot="start" name="checkmark-outline" aria-hidden="true"></ion-icon>
+                  Marcar como leído
+                </ion-item-option>
+              </ion-item-options>
+            </ion-item-sliding>
+          </ion-list>
+        </section>
+      </ng-container>
+    </ng-container>
+
+    <div *ngIf="cargados && !errorCarga && (!avisos.length || (soloNuevos && !nuevos))" class="empty-state">
+      <ion-icon name="notifications-off-outline" aria-hidden="true"></ion-icon>
+      <h2>{{ avisos.length ? 'Estás al día' : 'Aún no has recibido avisos' }}</h2>
+      <p>{{ avisos.length ? 'Puedes consultar el historial en Todos.' : 'Desliza hacia abajo para actualizar.' }}</p>
+    </div>
+  </main>
+
+  <ion-modal class="notice-dialog" [isOpen]="!!detalle" aria-labelledby="notice-detail-title"
+    (didDismiss)="avisoAbierto = undefined">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar>
+          <ion-title>Detalle del aviso</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="avisoAbierto = undefined">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content>
+        <section class="notice-detail" *ngIf="detalle as aviso">
+          <h2 id="notice-detail-title">{{ aviso.title }}</h2>
+          <div class="notice-meta">
+            <span class="notice-status" [class.is-new]="!aviso.read_at">{{ aviso.read_at ? 'Leído' : 'Nuevo' }}</span>
+            <time [attr.datetime]="aviso.created_at">{{ aviso.created_at | date:'dd/MM/yyyy, HH:mm':'-0400' }}</time>
+          </div>
+          <p>Tipo: {{ tipo(aviso) }}</p>
+          <p class="notice-feedback" role="alert" *ngIf="errorAccion">{{ errorAccion }}</p>
+          <p *ngIf="errorOperacion" role="status">{{ errorOperacion }}</p>
+          <ion-button *ngIf="operacion" [routerLink]="destino" [queryParams]="parametros" (click)="avisoAbierto = undefined">Consultar operación</ion-button>
+          <ion-button color="danger" fill="clear" (click)="eliminar(aviso)">Eliminar aviso</ion-button>
+          <p class="notice-body">{{ aviso.body }}</p>
+          <p *ngIf="guardando.has(aviso.id)" role="status">Guardando lectura…</p>
+          <p *ngIf="errorLectura === aviso.id" class="notice-feedback" role="alert">
+            No se pudo confirmar la lectura.
+            <button type="button" (click)="marcarLeido(aviso.id)">Reintentar</button>
+          </p>
+        </section>
+      </ion-content>
+    </ng-template>
+  </ion-modal>

@@ -6,6 +6,12 @@ import { HomePageModule } from './home.module';
 import { HomePage } from './home.page';
 import { BLUETOOTH_SHARE, type PairedDevice } from '../bluetooth-share';
 
+const BluetoothShare = {
+      requestAccess: vi.fn(),
+      pairedDevices: vi.fn(),
+      stopListening: vi.fn(),
+    };
+
 describe('HomePage', () => {
   let component: HomePage;
   let fixture: ComponentFixture<HomePage>;
@@ -29,7 +35,7 @@ describe('HomePage', () => {
     };
     await TestBed.configureTestingModule({
       imports: [HomePageModule, IonicStorageModule.forRoot(), RouterModule.forRoot([])],
-      providers: [{ provide: BLUETOOTH_SHARE, useValue: bluetooth }],
+      providers: [{provide: BLUETOOTH_SHARE, useValue: BluetoothShare}],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePage);

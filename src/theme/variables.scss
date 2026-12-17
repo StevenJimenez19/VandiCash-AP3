@@ -1,2 +1,36 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+:root {
+  --vc-canvas: #f8f7f2; --vc-surface: #ffffff; --vc-text: #18342f;
+  --vc-muted: #566c62; --vc-accent: #176c54; --vc-soft: #e8f2e9; --vc-line: #d6e1d9;
+  --vc-success: #167250; --vc-danger: #ad303c; --vc-danger-bg: #fbece7;
+  --vc-warning-bg: #fff1d9; --vc-warning-text: #795218;
+  --vc-info-bg: #eaf0fd; --vc-info-text: #304c99; --vc-map: #e5ebe6;
+  --vc-brand: #17785d; --vc-brand-contrast: #ffffff;
+  --ion-color-primary: #17785d; --ion-color-primary-rgb: 23,120,93;
+  --ion-color-primary-contrast: #ffffff; --ion-color-primary-contrast-rgb: 255,255,255;
+  --ion-color-primary-shade: #146a52; --ion-color-primary-tint: #2e866d;
+  --ion-font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme='dark'] {
+  --vc-canvas: #14251f; --vc-surface: #20362d; --vc-text: #edf5ef;
+  --vc-muted: #b1c4b8; --vc-accent: #8ce1be; --vc-soft: #29483a; --vc-line: #415c4c;
+  --vc-success: #8ce1be; --vc-danger: #ffadb3; --vc-danger-bg: #492b30;
+  --vc-warning-bg: #45361f; --vc-warning-text: #ffcf84;
+  --vc-info-bg: #25394e; --vc-info-text: #b3d0ff; --vc-map: #233730;
+  --ion-color-primary: #8ce1be; --ion-color-primary-rgb: 140,225,190;
+  --ion-color-primary-contrast: #10291f; --ion-color-primary-contrast-rgb: 16,41,31;
+  --ion-color-primary-shade: #7bc6a7; --ion-color-primary-tint: #98e4c5;
+  --ion-color-danger: #ffadb3; --ion-color-danger-rgb: 255,173,179;
+  --ion-color-danger-contrast: #32141b; --ion-color-danger-contrast-rgb: 50,20,27;
+}
+
+:root, :root[data-theme='dark'] {
+  --canvas: var(--vc-canvas); --surface: var(--vc-surface); --ink: var(--vc-text);
+  --muted: var(--vc-muted); --green: var(--vc-accent); --pale: var(--vc-soft); --line: var(--vc-line);
+  --ion-background-color: var(--vc-canvas); --ion-text-color: var(--vc-text);
+  --ion-card-background: var(--vc-surface); --ion-item-background: var(--vc-surface);
+  --ion-toolbar-background: var(--vc-canvas); --ion-toolbar-color: var(--vc-text);
+  --ion-tab-bar-background: var(--vc-surface); --ion-tab-bar-color: var(--vc-muted);
+  --ion-tab-bar-color-selected: var(--vc-accent); --ion-border-color: var(--vc-line);
+  --ion-overlay-background-color: var(--vc-surface);
+}

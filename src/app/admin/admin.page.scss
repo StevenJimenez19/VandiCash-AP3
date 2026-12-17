@@ -1,0 +1,19 @@
+:host { display: flex; flex-direction: column; }
+
+.swipe-row {
+  ion-item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+  }
+
+  .row {
+    width: 100%;
+  }
+}
+
+.zoom-pane {
+  max-height: 65vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}

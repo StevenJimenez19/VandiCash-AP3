@@ -1,0 +1,37 @@
+<section aria-labelledby="collection-consent-title">
+  <h2 id="collection-consent-title">Puntos de cobro compartidos</h2>
+  <p>Comparte un punto fijo solo con el prestamista que elijas. Puedes retirar la autorización desde este perfil.</p>
+  <div *ngFor="let point of points()">
+    <strong>{{ lenderName(point.lender_id) }}</strong>
+    <p>{{ point.address }}</p>
+    <button type="button" [disabled]="busy()" (click)="revoke(point)">Retirar autorización</button>
+  </div>
+  <p *ngIf="!lenders().length">Asocia una cuenta de prestamista para poder compartir un punto.</p>
+  <label *ngIf="lenders().length">
+    Prestamista
+    <select [ngModel]="lenderId" (ngModelChange)="chooseLender($event)" [disabled]="busy()">
+      <option value="">Seleccionar prestamista</option>
+      <option *ngFor="let lender of lenders()" [value]="lender.id">{{ lender.full_name }}</option>
+    </select>
+  </label>
+  <form *ngIf="lenderId" (ngSubmit)="save()">
+    <fieldset [disabled]="busy()">
+      <legend>Punto fijo de cobro</legend>
+      <label>Dirección <input [(ngModel)]="address" (ngModelChange)="consent=false" name="address" maxlength="400" required /></label>
+      <label>Latitud <input type="number" step="0.000001" min="-90" max="90" [(ngModel)]="latitude" (ngModelChange)="consent=false" name="latitude" required /></label>
+      <label>Longitud <input type="number" step="0.000001" min="-180" max="180" [(ngModel)]="longitude" (ngModelChange)="consent=false" name="longitude" required /></label>
+      <button type="button" (click)="locate()">Usar mi ubicación actual como punto fijo</button>
+      <label>Radio de referencia
+        <select [(ngModel)]="radius" (ngModelChange)="consent=false" name="radius">
+          <option *ngFor="let option of radii" [ngValue]="option">{{ option === 1000 ? '1 km' : option + ' m' }}</option>
+        </select>
+      </label>
+      <label class="consent"><input type="checkbox" [(ngModel)]="consent" name="consent" />
+        Autorizo compartir esta ubicación con {{ lenderName(lenderId) }}.
+      </label>
+      <div><button type="submit" [disabled]="!consent">Guardar autorización</button></div>
+    </fieldset>
+  </form>
+  <button type="button" [disabled]="busy()" (click)="load()">Actualizar puntos</button>
+  <p *ngIf="message()" role="status">{{ message() }}</p>
+</section>

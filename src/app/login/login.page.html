@@ -1,7 +1,8 @@
+<ion-header class="ion-no-border"><ion-toolbar><ion-title>VandiCash</ion-title><app-connectivity-indicator slot="end"></app-connectivity-indicator></ion-toolbar></ion-header>
 <ion-content class="login-content">
   <main class="login-shell">
     <section class="login-brand" aria-label="VandiCash">
-      <div class="login-logo">VC</div>
+      <ion-icon class="login-logo" src="assets/icon/vandicash-logo.svg" aria-hidden="true"></ion-icon>
       <h1><span class="brand-vandi">vandi</span><span class="brand-cash">cash</span></h1>
       <p>Préstamos simples, desde tu móvil.</p>
     </section>
@@ -13,12 +14,14 @@
       </ion-card-header>
       <ion-card-content>
         <ion-list lines="none" class="login-list">
+          <ion-item><ion-input label="Nombre (para registro)" labelPlacement="stacked" [(ngModel)]="nombre"></ion-input></ion-item>
           <ion-item>
             <ion-icon slot="start" name="mail-outline"></ion-icon>
             <ion-input
               label="Correo electrónico"
               labelPlacement="stacked"
               type="email"
+              autocomplete="username"
               [(ngModel)]="correo">
             </ion-input>
           </ion-item>
@@ -28,6 +31,7 @@
               label="Contraseña"
               labelPlacement="stacked"
               [type]="mostrarClave ? 'text' : 'password'"
+              autocomplete="current-password"
               [(ngModel)]="clave">
             </ion-input>
             <ion-button fill="clear" slot="end" aria-label="Mostrar u ocultar contraseña" (click)="mostrarClave = !mostrarClave">
@@ -37,20 +41,24 @@
         </ion-list>
 
         <div class="remember-row">
-          <ion-checkbox [(ngModel)]="recordar">Recordarme</ion-checkbox>
-          <ion-button fill="clear" size="small" (click)="ayuda()">¿Necesitas ayuda?</ion-button>
+          <span>Sesión persistente en este dispositivo</span>
+          <ion-button fill="clear" size="small" [disabled]="busy" (click)="ayuda()">¿Necesitas ayuda?</ion-button>
         </div>
 
-        <ion-button expand="block" class="primary-action" (click)="entrar()">
+        <p role="status">{{ busy ? 'Procesando…' : message }}</p>
+        <ion-button expand="block" class="primary-action" [disabled]="busy" (click)="entrar()">
           Entrar <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
         </ion-button>
-        <p class="academic-note">Acceso de demostración · Proyecto universitario</p>
+        <ion-button expand="block" fill="outline" [disabled]="busy" (click)="registrar()">Crear cuenta de cliente</ion-button>
+        <ion-button *ngIf="cachedLender" expand="block" fill="outline" [disabled]="busy" (click)="openCachedLender()">Abrir cartera guardada</ion-button>
+        <ion-button *ngIf="cachedSimulator" expand="block" fill="outline" [disabled]="busy" (click)="openCachedSimulator()">Abrir simulador guardado</ion-button>
+        <ion-button *ngIf="auth.recovery" expand="block" [disabled]="busy" (click)="cambiar()">Guardar nueva contraseña</ion-button>
       </ion-card-content>
     </ion-card>
   </main>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="login-fab">
-    <ion-fab-button size="small" aria-label="Ayuda" (click)="ayuda()">
+    <ion-fab-button size="small" aria-label="Ayuda" [disabled]="busy" (click)="ayuda()">
       <ion-icon name="help-outline"></ion-icon>
     </ion-fab-button>
   </ion-fab>
