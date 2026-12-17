@@ -14,17 +14,13 @@
   text-align: center;
 
   .login-logo {
-    display: grid;
-    width: 62px;
-    height: 62px;
-    margin: 0 auto 12px;
-    place-items: center;
-    border-radius: 20px;
-    background: var(--vc-accent);
-    color: var(--vc-surface);
-    font-size: 1.25rem;
-    font-weight: 800;
-    box-shadow: 0 14px 30px rgb(23 120 93 / 22%);
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 14px;
+    color: var(--vc-accent);
+    font-size: 72px;
+    filter: drop-shadow(0 14px 24px rgb(23 120 93 / 20%));
   }
 
   h1 {
@@ -47,15 +43,38 @@
 
 .login-list {
   padding: 0;
+  margin-bottom: 4px;
 
   ion-item {
     --background: var(--vc-soft);
     --border-radius: 14px;
     --padding-start: 14px;
-    margin-bottom: 12px;
+    --inner-padding-end: 10px;
+    --min-height: 56px;
+    margin-bottom: 14px;
   }
 
   ion-icon { color: var(--vc-accent); }
+}
+
+.login-card ion-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-card ion-card-content ion-button {
+  margin: 0;
+}
+
+.login-card ion-card-content ion-button[expand='block'] + ion-button[expand='block'] {
+  margin-top: 4px;
+}
+
+.primary-action {
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  font-weight: 600;
 }
 
 .remember-row {
