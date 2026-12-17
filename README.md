@@ -4,8 +4,6 @@ Aplicación de gestión de préstamos para administradores y clientes con Ionic,
 
 ## Documentación y entrega
 
-La [guía PDF del proyecto y la actividad 6](entrega/documentacion/Guia%20VandiCash.pdf) centraliza las funcionalidades implementadas, las correcciones, las interfaces, los resultados de las pruebas, las capturas necesarias, el guion del video y las comprobaciones pendientes. Sustituye al documento Word.
-
 - [APK 5.apk](entrega/APK/APK%205.apk): original de la Unidad V, conservada sin modificar sus bytes.
 - [APK 6.apk](entrega/APK/APK%206.apk): versión actualizada de la Unidad VI, con firma de depuración verificada.
 - [Manifiesto de las APK](entrega/manifest.json): hashes SHA-256 e identidad de los entregables.
@@ -27,7 +25,7 @@ La [guía PDF del proyecto y la actividad 6](entrega/documentacion/Guia%20VandiC
 - `supabase/migrations/`: historial SQL completo y estado de aplicación verificado.
 - `scripts/`: compilación, configuración y pruebas mantenidas.
 - `entrega/APK/`: únicamente `APK 5.apk` original y `APK 6.apk` actualizada.
-- `entrega/documentacion/`: guía PDF centralizada, auditoría y carpeta de evidencias.
+- `entrega/documentacion/`: auditoría y carpeta de evidencias.
 - `entrega/manifest.json`: identidad y SHA-256 de las APK.
 
 Los archivos históricos, las APK anteriores y las herramientas temporales se respaldaron fuera del directorio de trabajo. Se conservan los recursos de la aplicación, las pruebas actuales, el historial Git y los archivos internos necesarios para futuras compilaciones. El resumen de organización está en `entrega/documentacion/organizacion.json`.
@@ -63,7 +61,7 @@ La compilación Android verifica la firma y los recursos web, respalda una APK 6
 
 Pasaron el análisis estático, las 43 pruebas unitarias en 13 archivos, las 93 verificaciones PostgreSQL locales y la suite de Brave. La APK 6 compila y sus 1.513 recursos web coinciden con `www`; las dos APK coinciden con el manifiesto.
 
-Para completar la actividad 6 faltan la ejecución de la APK en un teléfono, las mediciones reales de GPS y sensores, las comprobaciones de permisos, offline y apariencia en Android, la sincronización entre sesiones reales autorizadas y las evidencias solicitadas: al menos seis capturas y video de 2 a 3 minutos. También queda la prueba física de regresión Bluetooth entre dos Android. El plan y los criterios de aprobación están en el PDF.
+Para completar la actividad 6 faltan la ejecución de la APK en un teléfono, las mediciones reales de GPS y sensores, las comprobaciones de permisos, offline y apariencia en Android, la sincronización entre sesiones reales autorizadas y las evidencias solicitadas: al menos seis capturas y video de 2 a 3 minutos. También queda la prueba física de regresión Bluetooth entre dos Android.
 
 Las pruebas de Brave utilizan datos y lecturas controladas; no acreditan hardware real ni operaciones financieras contra Supabase. No hay un dispositivo Android conectado y no se presenta la compilación como prueba de ejecución física. El rastreo y la proximidad funcionan dentro de Ruta; no se acredita vigilancia nativa permanente en segundo plano.
 

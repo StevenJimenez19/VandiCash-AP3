@@ -50,3 +50,8 @@ testem.log
 *.apk
 !/entrega/APK/APK 5.apk
 !/entrega/APK/APK 6.apk
+
+# Material de apoyo conservado localmente
+/entrega/documentacion/Guia VandiCash.pdf
+/entrega/documentacion/guion-capturas-video.md
+/entrega/documentacion/guion-video-voz-en-off.md
