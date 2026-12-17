@@ -14,6 +14,11 @@ import type { CollectionLocation } from './collection-location';
 
 const OFFLINE_ACCESS_MS = 24 * 60 * 60 * 1000;
 const RETRY_MS = 15_000;
+const SYNC_TIMEOUT_MS = 20_000;
+
+class SyncTimeoutError extends Error {
+  constructor() { super('Sincronización interrumpida por tiempo de espera.'); }
+}
 
 type SyncState = 'idle' | 'online' | 'offline' | 'unavailable' | 'syncing' | 'synced' | 'error' | 'conflict';
 
@@ -153,16 +158,30 @@ export class LenderWorkspaceService {
       return Promise.resolve();
     }
     clearTimeout(this.retry);
-    this.running = this.performSync(actor).finally(() => {
-      this.running = undefined;
-      if (this.currentActor() && ['error', 'unavailable'].includes(this.status$.value) && !this.offline) {
-        this.retry = setTimeout(() => void this.synchronize(), RETRY_MS);
-      }
-      const first = this.cache$.value.operations.find(item => awaitingServer(item) || item.status === 'conflict' && !item.reviewed);
-      if (this.status$.value === 'synced' && first?.status === 'pending' && !this.offline) {
-        void this.synchronize();
-      }
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<void>((_, reject) => {
+      timeoutId = setTimeout(() => reject(new SyncTimeoutError()), SYNC_TIMEOUT_MS);
     });
+    this.running = Promise.race([this.performSync(actor), timeout])
+      .catch(error => {
+        if (error instanceof SyncTimeoutError) {
+          if (this.status$.value === 'syncing') this.status$.next('unavailable');
+          this.message$.next('La sincronización tardó demasiado. Se mostrarán los datos guardados y se reintentará automáticamente.');
+          return;
+        }
+        throw error;
+      })
+      .finally(() => {
+        clearTimeout(timeoutId);
+        this.running = undefined;
+        if (this.currentActor() && ['error', 'unavailable'].includes(this.status$.value) && !this.offline) {
+          this.retry = setTimeout(() => void this.synchronize(), RETRY_MS);
+        }
+        const first = this.cache$.value.operations.find(item => awaitingServer(item) || item.status === 'conflict' && !item.reviewed);
+        if (this.status$.value === 'synced' && first?.status === 'pending' && !this.offline) {
+          void this.synchronize();
+        }
+      });
     return this.running;
   }
 
