@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { NoticeCenter } from '../core/notice-center.service';
-import { AlertController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular/lazy';
 import { IonItemSliding } from '@ionic/angular/lazy';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../core/auth.service';

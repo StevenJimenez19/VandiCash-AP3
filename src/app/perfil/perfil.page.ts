@@ -1,5 +1,5 @@
-﻿import { Component } from '@angular/core';
-import { RefresherCustomEvent } from '@ionic/angular';
+import { Component } from '@angular/core';
+import { RefresherCustomEvent } from '@ionic/angular/lazy';
 import { AuthService } from '../core/auth.service';
 import { LendingService } from '../core/lending.service';
 @Component({selector:'app-perfil',templateUrl:'./perfil.page.html',styleUrls:['./perfil.page.scss'],standalone:false})

@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
-import { AlertController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular/lazy';
 import { Subscription } from 'rxjs';
 import { LongPressDirective, PinchZoomDirective } from '../core/financial-gestures.directive';
 import { AuthService } from '../core/auth.service';

@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { ToastController } from '@ionic/angular';
+import { ToastController } from '@ionic/angular/lazy';
 import { BehaviorSubject, Subscription, combineLatest, distinctUntilChanged, fromEvent, interval, merge } from 'rxjs';
 import { NetworkService } from '../network.service';
 import { OfflineService } from '../offline.service';

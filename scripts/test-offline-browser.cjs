@@ -232,6 +232,13 @@ async function testAppearance(page, base) {
   assert.deepEqual(await page.locator('.admin-footer nav a span').allTextContents(),['Inicio','Cartera','Ruta','Avisos','Perfil']);
   assert.equal(await page.locator('.admin-header ion-icon[name="notifications-outline"]').count(),0);
   assert.equal(await page.locator('.workspace-sync').count(),0);
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.admin-footer ion-icon')).every(icon=>icon.shadowRoot?.querySelector('svg')));
+  assert.equal(await page.locator('ion-menu').evaluate(menu=>menu.classList.contains('md')),true);
+  await page.locator('.admin-header ion-menu-button').click();
+  await page.waitForFunction(()=>document.querySelector('ion-menu')?.classList.contains('show-menu'));
+  await page.locator('ion-menu ion-item').filter({hasText:'Clientes'}).click();
+  await page.waitForURL('**/admin?view=clients');
+  await page.waitForFunction(()=>!document.querySelector('ion-menu')?.classList.contains('show-menu'));
   await page.goto(base+'/admin?view=settings');
   const appearance=page.getByRole('combobox',{name:'Apariencia',exact:true});
   await appearance.selectOption('dark');

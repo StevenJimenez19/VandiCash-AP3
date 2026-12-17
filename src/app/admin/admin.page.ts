@@ -7,7 +7,7 @@ import { ChangeDetectorRef, Component, OnDestroy, Optional } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { AlertController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular/lazy';
 import { IonicModule } from '@ionic/angular/lazy';
 import { Subscription } from 'rxjs';
 import { ManagementPage } from '../management/management.page';
