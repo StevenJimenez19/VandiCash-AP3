@@ -89,6 +89,11 @@ ion-tab-button {
   font-size: 0.72rem;
 }
 
+ion-menu:not(.show-menu) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .brand-vandi {
   color: var(--vc-accent);
   font-weight: 700;

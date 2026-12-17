@@ -1,5 +1,4 @@
 <ion-app>
-  <ion-split-pane contentId="main-content" when="false">
     <ion-menu contentId="main-content" menuId="principal" type="overlay" [disabled]="(auth.profile$ | async) === null">
       <ion-header>
         <ion-toolbar class="menu-toolbar">
@@ -56,5 +55,4 @@
     </ion-menu>
 
     <ion-router-outlet id="main-content"></ion-router-outlet>
-  </ion-split-pane>
 </ion-app>
